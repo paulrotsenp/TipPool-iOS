@@ -11,23 +11,22 @@ struct EmployeeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             label("Employee Name")
-            input("Enter employee name", text: $name)
+            input("Enter employee name", label: "Employee Name", text: $name)
                 .textContentType(.name)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
 
             label("Tips Collected")
                 .padding(.top, 8)
-            input("$0.00", text: $tips)
+            input("$0.00", label: "Tips Collected", text: $tips)
                 .keyboardType(.decimalPad)
-                .accessibilityLabel("Tips Collected")
 
             label("Working Time")
                 .padding(.top, 8)
             HStack(spacing: 12) {
-                input("Hours", text: $hours)
+                input("Hours", label: "Hours", text: $hours)
                     .keyboardType(.numberPad)
-                input("Minutes", text: $minutes)
+                input("Minutes", label: "Minutes", text: $minutes)
                     .keyboardType(.numberPad)
             }
 
@@ -44,9 +43,11 @@ struct EmployeeCard: View {
             .foregroundStyle(Theme.primaryText)
     }
 
-    private func input(_ title: String, text: Binding<String>) -> some View {
-        TextField(title, text: text, prompt: Text(title).foregroundStyle(Theme.secondaryText))
+    // VoiceOver reads the label aloud, because the hint disappears once text is typed.
+    private func input(_ hint: String, label: String, text: Binding<String>) -> some View {
+        TextField(label, text: text, prompt: Text(hint).foregroundStyle(Theme.secondaryText))
             .focused(isTyping)
+            .accessibilityLabel(label)
             .inputBox()
     }
 }
