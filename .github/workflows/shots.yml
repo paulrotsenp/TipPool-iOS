@@ -1,0 +1,45 @@
+name: Store screens
+on:
+  push:
+    branches: [store-screens-temp]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run
+        run: |
+          set +e
+          mkdir -p out
+          xcodebuild build-for-testing -project TipPool.xcodeproj -scheme TipPool -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGN_IDENTITY=- > out/build.log 2>&1
+          echo "build $?" > out/status.txt
+          for d in "iPhone 18 Pro Max" "iPhone 18 Pro" "iPhone Duo"; do
+            n=$(echo "$d" | tr -d ' ')
+            id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;r=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(r) for x in r[k] if x['name']==sys.argv[1]][-1])" "$d")
+            xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null
+            xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
+            only=""; [ "$n" != iPhone18ProMax ] && only="-only-testing:TipPoolUITests"
+            TEST_RUNNER_SHOTS="$PWD/out/$n" xcodebuild test-without-building -project TipPool.xcodeproj -scheme TipPool -destination "id=$id" -derivedDataPath dd -parallel-testing-enabled NO $only > "out/$n.log" 2>&1
+            echo "$n $?" >> out/status.txt
+            xcrun simctl shutdown "$id"
+          done
+          xcodebuild archive -project TipPool.xcodeproj -scheme TipPool -destination 'generic/platform=iOS' -archivePath a.xcarchive CODE_SIGNING_ALLOWED=NO > out/archive.log 2>&1
+          echo "archive $?" >> out/status.txt
+          app=a.xcarchive/Products/Applications/TipPool.app
+          plutil -convert xml1 -o out/Info.plist.txt $app/Info.plist; ls -la $app > out/app-files.txt
+          grep -E 'error:|warning:' out/build.log out/archive.log | sort -u > out/issues.txt
+          for f in out/*.log; do tail -n 250 "$f" > t && mv t "$f"; done
+      - name: Save
+        run: |
+          git config user.name Rotsen
+          git config user.email 328062969+paulrotsenp@users.noreply.github.com
+          git checkout --orphan store-screens-output
+          git rm -rqf --cached .
+          git add -f out
+          git commit -qm "Store screens"
+          git push -f origin store-screens-output
