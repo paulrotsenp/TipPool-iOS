@@ -22,6 +22,7 @@ struct ContentView: View {
                     ForEach(model.employees) { employee in
                         EmployeeCard(
                             name: binding(\.name, of: employee.id),
+                            tips: binding(\.tips, of: employee.id),
                             hours: binding(\.hours, of: employee.id),
                             minutes: binding(\.minutes, of: employee.id),
                             isTyping: $isTyping,
@@ -103,17 +104,37 @@ struct ContentView: View {
             Text("TOTAL POOLED TIPS")
                 .font(.subheadline.bold())
                 .foregroundStyle(Theme.primaryGreen)
-            TextField(
-                "Total pooled tips",
-                text: Binding(get: { model.totalTips }, set: { model.setTotalTips($0) }),
-                prompt: Text("$0.00").foregroundStyle(Theme.secondaryText)
-            )
-            .font(.title.bold())
-            .keyboardType(.decimalPad)
-            .focused($isTyping)
-            .inputBox(padding: 16)
+
+            if model.hasEmployeeTips {
+                // The total is added up from the employee cards.
+                Text(employeeTipsTotal)
+                    .font(.title.bold())
+                    .foregroundStyle(Theme.primaryText)
+                Text("Added up from each employee's tips")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryText)
+            } else {
+                TextField(
+                    "Total pooled tips",
+                    text: Binding(get: { model.totalTips }, set: { model.setTotalTips($0) }),
+                    prompt: Text("$0.00").foregroundStyle(Theme.secondaryText)
+                )
+                .font(.title.bold())
+                .keyboardType(.decimalPad)
+                .focused($isTyping)
+                .inputBox(padding: 16)
+                Text("Or enter each employee's tips below")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryText)
+            }
         }
         .card(padding: 20)
+    }
+
+    // Shows a dash while a typed amount is not a valid number.
+    private var employeeTipsTotal: String {
+        guard let cents = try? model.addEmployeeTips() else { return "—" }
+        return ResultFormatter.money(cents)
     }
 
     @ViewBuilder

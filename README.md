@@ -5,6 +5,7 @@ TipPool splits a pool of tips among restaurant and bar staff by the time each pe
 ## Features
 
 - Add and remove employees, with hours and minutes for each
+- Enter one total, or each person's tips and let the app add them up
 - See each person's payout and percentage of the pool
 - Every penny is paid out: the payouts always add up to the amount entered
 - Checks for invalid amounts and times

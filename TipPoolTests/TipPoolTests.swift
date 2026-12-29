@@ -99,4 +99,37 @@ final class TipPoolTests: XCTestCase {
         XCTAssertEqual(model.totalTips, "")
         XCTAssertEqual(model.employees.count, 2)
     }
+
+    func testAddsEmployeeTipsThenSplitsByHours() {
+        let model = TipPoolModel()
+        model.setTotalTips("5")
+        XCTAssertFalse(model.hasEmployeeTips)
+
+        model.setField(\.tips, of: model.employees[0].id, to: "650")
+        model.setField(\.tips, of: model.employees[1].id, to: "450")
+        model.setField(\.hours, of: model.employees[0].id, to: "6")
+        model.setField(\.hours, of: model.employees[1].id, to: "4")
+        model.calculate()
+
+        // $650 + $450 = $1,100, used instead of the typed total.
+        XCTAssertTrue(model.hasEmployeeTips)
+        XCTAssertEqual(model.result?.totalCents, 110_000)
+        XCTAssertEqual(model.result?.payouts.map(\.cents), [66_000, 44_000])
+    }
+
+    func testEmptyEmployeeTipsCountAsZero() {
+        let model = TipPoolModel()
+        model.setField(\.tips, of: model.employees[0].id, to: "650")
+        model.setField(\.hours, of: model.employees[0].id, to: "1")
+        model.setField(\.hours, of: model.employees[1].id, to: "1")
+        model.calculate()
+        XCTAssertEqual(model.result?.payouts.map(\.cents), [32_500, 32_500])
+
+        // Changing an employee's tips clears the old results.
+        model.setField(\.tips, of: model.employees[0].id, to: "abc")
+        XCTAssertNil(model.result)
+        model.calculate()
+        XCTAssertNil(model.result)
+        XCTAssertEqual(model.errorMessage, "Please enter valid numbers")
+    }
 }

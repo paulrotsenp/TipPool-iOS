@@ -4,6 +4,7 @@ import Observation
 struct EmployeeEntry: Identifiable, Equatable {
     let id = UUID()
     var name = ""
+    var tips = ""
     var hours = ""
     var minutes = ""
 }
@@ -16,6 +17,28 @@ final class TipPoolModel {
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
     private(set) var result: TipDistribution?
     var errorMessage: String?
+
+    /// True when at least one employee has tips typed in.
+    var hasEmployeeTips: Bool {
+        employees.contains { !isBlank($0.tips) }
+    }
+
+    /// The employees' tips added together, in cents. An empty box counts as zero.
+    func addEmployeeTips() throws -> Int {
+        var totalCents = 0
+
+        for employee in employees {
+            if !isBlank(employee.tips) {
+                totalCents += try InputParser.cents(from: employee.tips)
+            }
+        }
+
+        return totalCents
+    }
+
+    private func isBlank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     func setTotalTips(_ text: String) {
         guard text != totalTips else { return }
@@ -52,7 +75,11 @@ final class TipPoolModel {
     func calculate() {
         result = nil
         do {
-            let cents = try InputParser.cents(from: totalTips)
+            // Use the employees' tips if there are any, otherwise the typed total.
+            let cents = hasEmployeeTips
+                ? try addEmployeeTips()
+                : try InputParser.cents(from: totalTips)
+
             let staff = try employees.enumerated().map { index, entry in
                 let name = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
                 return Employee(

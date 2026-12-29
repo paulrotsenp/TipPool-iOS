@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EmployeeCard: View {
     @Binding var name: String
+    @Binding var tips: String
     @Binding var hours: String
     @Binding var minutes: String
     var isTyping: FocusState<Bool>.Binding
@@ -14,6 +15,12 @@ struct EmployeeCard: View {
                 .textContentType(.name)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
+
+            label("Tips Collected")
+                .padding(.top, 8)
+            input("$0.00", text: $tips)
+                .keyboardType(.decimalPad)
+                .accessibilityLabel("Tips Collected")
 
             label("Working Time")
                 .padding(.top, 8)
