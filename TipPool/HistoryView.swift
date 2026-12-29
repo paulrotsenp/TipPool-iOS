@@ -1,0 +1,54 @@
+//
+//  HistoryView.swift
+//  TipPool
+//
+//  Created by Paul Rotsen Piandong on 12/29/26.
+//
+
+import SwiftUI
+
+// Shows every saved split, newest first.
+struct HistoryView: View {
+    let store: SavedSplitStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(store.savedSplits) { split in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(split.date.formatted(date: .abbreviated, time: .shortened))
+                        .font(.headline)
+
+                    Text("Total: \(ResultFormatter.money(split.result.totalCents))")
+                        .font(.subheadline.bold())
+
+                    ForEach(split.result.payouts) { payout in
+                        HStack {
+                            Text(payout.employee.name)
+                            Spacer()
+                            Text(ResultFormatter.money(payout.cents))
+                        }
+                        .font(.subheadline)
+                    }
+                }
+                // Swipe left to delete a split.
+                .swipeActions {
+                    Button("Delete", role: .destructive) {
+                        store.delete(split: split)
+                    }
+                }
+            }
+            .overlay {
+                if store.savedSplits.isEmpty {
+                    ContentUnavailableView("No saved splits yet", systemImage: "clock")
+                }
+            }
+            .navigationTitle("Saved Splits")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
