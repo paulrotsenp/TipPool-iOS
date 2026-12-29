@@ -2,6 +2,9 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var model = TipPoolModel()
+    @State private var store = SavedSplitStore()
+    @State private var isSaved = false
+    @State private var isShowingHistory = false
     @FocusState private var isTyping: Bool
 
     var body: some View {
@@ -46,12 +49,25 @@ struct ContentView: View {
                         model.reset()
                     }
                     .buttonStyle(.secondaryAction)
+
+                    Button("Saved Splits (\(store.savedSplits.count))") {
+                        isTyping = false
+                        isShowingHistory = true
+                    }
+                    .buttonStyle(.secondaryAction)
                 }
                 .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
         }
         .background(Theme.background.ignoresSafeArea())
+        .sheet(isPresented: $isShowingHistory) {
+            HistoryView(store: store)
+        }
+        .onChange(of: model.result) {
+            // A new result can be saved again.
+            isSaved = false
+        }
         .toolbar {
             // The number keypads have no return key.
             ToolbarItemGroup(placement: .keyboard) {
@@ -112,16 +128,39 @@ struct ContentView: View {
 
                 ForEach(result.payouts) { PayoutCard(payout: $0) }
 
+                // Save this split to the phone, only once.
+                Button(isSaved ? "Saved ✓" : "Save Split") {
+                    store.add(result: result)
+                    isSaved = true
+                }
+                .buttonStyle(.secondaryAction)
+                .disabled(isSaved)
+                .opacity(isSaved ? 0.6 : 1)
+
                 ShareLink(item: ResultFormatter.shareMessage(result)) {
                     Text("Share Results")
                 }
                 .buttonStyle(.primaryAction)
             }
         } else {
-            Text("Tip distribution will appear here")
-                .font(.body)
-                .foregroundStyle(Theme.primaryText)
-                .card(padding: 20)
+            VStack(spacing: 10) {
+                Image(systemName: "dollarsign.circle.fill")
+                    .font(.system(size: 44))
+                    .foregroundStyle(Theme.primaryGreen)
+                    .accessibilityHidden(true)
+
+                Text("No results yet")
+                    .font(.headline)
+                    .foregroundStyle(Theme.primaryText)
+
+                Text("Enter the tips and hours, then tap Calculate Tips.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryText)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .card(padding: 20)
         }
     }
 

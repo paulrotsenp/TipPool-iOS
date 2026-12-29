@@ -5,9 +5,11 @@ import Observation
 @Observable
 class SavedSplitStore {
     var savedSplits: [SavedSplit] = []
-    private let fileURL = URL.documentsDirectory.appending(path: "savedSplits.json")
+    private let fileURL: URL
+    //private let fileURL = URL.documentsDirectory.appending(path: "savedSplits.json")
 
-    init() {
+    init(fileURL: URL = URL.documentsDirectory.appending(path: "savedSplits.json")) {
+        self.fileURL = fileURL
         load()
     }
 
@@ -16,6 +18,13 @@ class SavedSplitStore {
 
         // Put the newest split first.
         savedSplits.insert(newSplit, at: 0)
+        save()
+    }
+    
+    func delete(split: SavedSplit) {
+        // Remove the split with the same id.
+        savedSplits.removeAll { $0.id == split.id }
+
         save()
     }
 
