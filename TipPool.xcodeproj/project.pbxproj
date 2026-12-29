@@ -5,44 +5,118 @@
 	};
 	objectVersion = 77;
 	objects = {
-		7A1B00000000000000000020 = {isa = PBXContainerItemProxy; containerPortal = 7A1B00000000000000000003; proxyType = 1; remoteGlobalIDString = 7A1B00000000000000000001; remoteInfo = TipPool; };
-		7A1B00000000000000000021 = {isa = PBXTargetDependency; target = 7A1B00000000000000000001; targetProxy = 7A1B00000000000000000020; };
+
+/* Begin PBXContainerItemProxy section */
+		7A1B00000000000000000020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7A1B00000000000000000003 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A1B00000000000000000001;
+			remoteInfo = TipPool;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
 		7A1B00000000000000000004 /* TipPool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TipPool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A1B00000000000000000005 /* TipPoolTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TipPoolTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A1B00000000000000000006 /* TipPool */ = {isa = PBXFileSystemSynchronizedRootGroup; path = TipPool; sourceTree = "<group>"; };
-		7A1B00000000000000000007 /* TipPoolTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = TipPoolTests; sourceTree = "<group>"; };
-		7A1B00000000000000000008 /* Products */ = {isa = PBXGroup; children = (7A1B00000000000000000004, 7A1B00000000000000000005, ); name = Products; sourceTree = "<group>"; };
-		7A1B00000000000000000009 = {isa = PBXGroup; children = (7A1B00000000000000000006, 7A1B00000000000000000007, 7A1B00000000000000000008, ); sourceTree = "<group>"; };
-		7A1B00000000000000000010 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		7A1B00000000000000000011 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		7A1B00000000000000000012 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		7A1B00000000000000000013 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		7A1B00000000000000000014 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		7A1B00000000000000000015 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7A1B00000000000000000006 /* TipPool */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TipPool;
+			sourceTree = "<group>";
+		};
+		7A1B00000000000000000007 /* TipPoolTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TipPoolTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7A1B00000000000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A1B00000000000000000014 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7A1B00000000000000000008 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7A1B00000000000000000004 /* TipPool.app */,
+				7A1B00000000000000000005 /* TipPoolTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7A1B00000000000000000009 = {
+			isa = PBXGroup;
+			children = (
+				7A1B00000000000000000006 /* TipPool */,
+				7A1B00000000000000000007 /* TipPoolTests */,
+				7A1B00000000000000000008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
 		7A1B00000000000000000001 /* TipPool */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A1B00000000000000000041;
-			buildPhases = (7A1B00000000000000000010, 7A1B00000000000000000011, 7A1B00000000000000000012, );
-			buildRules = ();
-			dependencies = ();
-			fileSystemSynchronizedGroups = (7A1B00000000000000000006, );
+			buildConfigurationList = 7A1B00000000000000000041 /* Build configuration list for PBXNativeTarget "TipPool" */;
+			buildPhases = (
+				7A1B00000000000000000010 /* Sources */,
+				7A1B00000000000000000011 /* Frameworks */,
+				7A1B00000000000000000012 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7A1B00000000000000000006 /* TipPool */,
+			);
 			name = TipPool;
 			productName = TipPool;
-			productReference = 7A1B00000000000000000004;
+			productReference = 7A1B00000000000000000004 /* TipPool.app */;
 			productType = "com.apple.product-type.application";
 		};
 		7A1B00000000000000000002 /* TipPoolTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7A1B00000000000000000042;
-			buildPhases = (7A1B00000000000000000013, 7A1B00000000000000000014, 7A1B00000000000000000015, );
-			buildRules = ();
-			dependencies = (7A1B00000000000000000021, );
-			fileSystemSynchronizedGroups = (7A1B00000000000000000007, );
+			buildConfigurationList = 7A1B00000000000000000042 /* Build configuration list for PBXNativeTarget "TipPoolTests" */;
+			buildPhases = (
+				7A1B00000000000000000013 /* Sources */,
+				7A1B00000000000000000014 /* Frameworks */,
+				7A1B00000000000000000015 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A1B00000000000000000021 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7A1B00000000000000000007 /* TipPoolTests */,
+			);
 			name = TipPoolTests;
 			productName = TipPoolTests;
-			productReference = 7A1B00000000000000000005;
+			productReference = 7A1B00000000000000000005 /* TipPoolTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
 		7A1B00000000000000000003 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
@@ -50,22 +124,78 @@
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
-					7A1B00000000000000000001 = {CreatedOnToolsVersion = 26.0; };
-					7A1B00000000000000000002 = {CreatedOnToolsVersion = 26.0; TestTargetID = 7A1B00000000000000000001; };
+					7A1B00000000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					7A1B00000000000000000002 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 7A1B00000000000000000001;
+					};
 				};
 			};
-			buildConfigurationList = 7A1B00000000000000000040;
+			buildConfigurationList = 7A1B00000000000000000040 /* Build configuration list for PBXProject "TipPool" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (en, Base, );
+			knownRegions = (
+				en,
+				Base,
+			);
 			mainGroup = 7A1B00000000000000000009;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 7A1B00000000000000000008;
+			productRefGroup = 7A1B00000000000000000008 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (7A1B00000000000000000001, 7A1B00000000000000000002, );
+			targets = (
+				7A1B00000000000000000001 /* TipPool */,
+				7A1B00000000000000000002 /* TipPoolTests */,
+			);
 		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7A1B00000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A1B00000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7A1B00000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A1B00000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7A1B00000000000000000021 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A1B00000000000000000001 /* TipPool */;
+			targetProxy = 7A1B00000000000000000020 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
 		7A1B00000000000000000030 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -125,7 +255,10 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.rotsen.tippool;
 			};
 			name = Debug;
@@ -144,7 +277,10 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.rotsen.tippool;
 			};
 			name = Release;
@@ -169,9 +305,37 @@
 			};
 			name = Release;
 		};
-		7A1B00000000000000000040 = {isa = XCConfigurationList; buildConfigurations = (7A1B00000000000000000030, 7A1B00000000000000000031, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		7A1B00000000000000000041 = {isa = XCConfigurationList; buildConfigurations = (7A1B00000000000000000032, 7A1B00000000000000000033, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		7A1B00000000000000000042 = {isa = XCConfigurationList; buildConfigurations = (7A1B00000000000000000034, 7A1B00000000000000000035, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7A1B00000000000000000040 /* Build configuration list for PBXProject "TipPool" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A1B00000000000000000030 /* Debug */,
+				7A1B00000000000000000031 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A1B00000000000000000041 /* Build configuration list for PBXNativeTarget "TipPool" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A1B00000000000000000032 /* Debug */,
+				7A1B00000000000000000033 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A1B00000000000000000042 /* Build configuration list for PBXNativeTarget "TipPoolTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A1B00000000000000000034 /* Debug */,
+				7A1B00000000000000000035 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
 	};
-	rootObject = 7A1B00000000000000000003;
+	rootObject = 7A1B00000000000000000003 /* Project object */;
 }

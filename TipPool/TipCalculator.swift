@@ -1,28 +1,26 @@
 import Foundation
 
-struct Employee: Equatable {
-    let name: String
+struct Employee: Equatable, Codable{
+    let name : String
     let hours: Int
     let minutes: Int
-
-    var totalMinutes: Int { hours * 60 + minutes }
+    
+    var totalMinutes: Int{
+        hours * 60 + minutes
+    }
 }
-
-struct Payout: Equatable, Identifiable {
+struct Payout: Equatable, Identifiable, Codable{
     let id: Int
     let employee: Employee
-    let cents: Int
-    /// Share of the total in hundredths of a percent (3544 means 35.44%).
+    let cents: Int //Share of the total hundredths of a percent (3544 means 35.44%)
     let percentHundredths: Int
 }
-
-struct TipDistribution: Equatable {
+struct TipDistribution: Equatable, Codable{
     let totalCents: Int
     let totalMinutes: Int
     let centsPerHour: Int
     let payouts: [Payout]
 }
-
 enum TipError: Error, Equatable {
     case invalidNumber
     case invalidTipAmount
