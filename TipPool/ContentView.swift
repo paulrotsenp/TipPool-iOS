@@ -140,6 +140,7 @@ struct ContentView: View {
                 .font(.title.bold())
                 .keyboardType(.decimalPad)
                 .focused($isTyping)
+                .accessibilityLabel("Total pooled tips")
                 .inputBox(padding: 16)
                 Text("Or enter each employee's tips below")
                     .font(.subheadline)

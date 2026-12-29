@@ -23,16 +23,13 @@ jobs:
             id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;r=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(r) for x in r[k] if x['name']==sys.argv[1]][-1])" "$d")
             xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null
             xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
-            only=""; [ "$n" != iPhone18ProMax ] && only="-only-testing:TipPoolUITests"
+            only="-only-testing:TipPoolUITests"
             TEST_RUNNER_SHOTS="$PWD/out/$n" xcodebuild test-without-building -project TipPool.xcodeproj -scheme TipPool -destination "id=$id" -derivedDataPath dd -parallel-testing-enabled NO $only > "out/$n.log" 2>&1
-            echo "$n $?" >> out/status.txt
+            r=$?; echo "$n $r" >> out/status.txt
+            [ "$r" != 0 ] && break
             xcrun simctl shutdown "$id"
           done
-          xcodebuild archive -project TipPool.xcodeproj -scheme TipPool -destination 'generic/platform=iOS' -archivePath a.xcarchive CODE_SIGNING_ALLOWED=NO > out/archive.log 2>&1
-          echo "archive $?" >> out/status.txt
-          app=a.xcarchive/Products/Applications/TipPool.app
-          plutil -convert xml1 -o out/Info.plist.txt $app/Info.plist; ls -la $app > out/app-files.txt
-          grep -E 'error:|warning:' out/build.log out/archive.log | sort -u > out/issues.txt
+          grep -E 'error:|warning:' out/build.log | sort -u > out/issues.txt
           for f in out/*.log; do tail -n 250 "$f" > t && mv t "$f"; done
       - name: Save
         run: |

@@ -35,9 +35,9 @@ final class StoreShots: XCTestCase {
 
         // First split: one total.
         fill("Total pooled tips", 0, "312.50")
-        fill("Enter employee name", 0, "Maya")
+        fill("Employee Name", 0, "Maya")
         fill("Hours", 0, "6")
-        fill("Enter employee name", 1, "Jordan")
+        fill("Employee Name", 1, "Jordan")
         fill("Hours", 1, "4")
         fill("Minutes", 1, "30")
         for _ in 0..<4 { app.swipeDown() }
@@ -57,7 +57,7 @@ final class StoreShots: XCTestCase {
         for _ in 0..<5 { app.swipeDown() }
         let staff = [("Maya", "142.50", "6", "30"), ("Jordan", "98", "5", "0"), ("Sam", "86.25", "4", "15")]
         for (i, person) in staff.enumerated() {
-            fill("Enter employee name", i, person.0)
+            fill("Employee Name", i, person.0)
             fill("Tips Collected", i, person.1)
             fill("Hours", i, person.2)
             fill("Minutes", i, person.3)
