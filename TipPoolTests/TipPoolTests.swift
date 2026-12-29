@@ -1,0 +1,102 @@
+import XCTest
+@testable import TipPool
+
+final class TipPoolTests: XCTestCase {
+    private func worker(_ hours: Int, _ minutes: Int = 0) -> Employee {
+        Employee(name: "A", hours: hours, minutes: minutes)
+    }
+
+    func testSplitsByTimeWorked() throws {
+        let result = try TipCalculator.distribute(totalCents: 10_000, among: [worker(6), worker(4)])
+        XCTAssertEqual(result.payouts.map(\.cents), [6_000, 4_000])
+        XCTAssertEqual(result.payouts.map(\.percentHundredths), [6_000, 4_000])
+        XCTAssertEqual(result.centsPerHour, 1_000)
+    }
+
+    func testLeftoverPenniesAreAllHandedOut() throws {
+        let result = try TipCalculator.distribute(totalCents: 10_000, among: [worker(1), worker(1), worker(1)])
+        XCTAssertEqual(result.payouts.map(\.cents), [3_334, 3_333, 3_333])
+    }
+
+    func testSomeoneWithNoHoursGetsNothing() throws {
+        let result = try TipCalculator.distribute(totalCents: 101, among: [worker(0), worker(1), worker(1)])
+        XCTAssertEqual(result.payouts.map(\.cents), [0, 51, 50])
+    }
+
+    func testZeroTips() throws {
+        let result = try TipCalculator.distribute(totalCents: 0, among: [worker(5)])
+        XCTAssertEqual(result.payouts[0].percentHundredths, 0)
+    }
+
+    func testRejectsBadInput() {
+        func check(_ expected: TipError, line: UInt = #line, _ body: () throws -> Void) {
+            XCTAssertThrowsError(try body(), line: line) { XCTAssertEqual($0 as? TipError, expected, line: line) }
+        }
+        check(.noWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(0)]) }
+        check(.invalidWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(169)]) }
+        check(.invalidWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(1, 60)]) }
+        check(.invalidTipAmount) { _ = try InputParser.cents(from: "1000000.01", decimalSeparator: ".") }
+        for text in ["", ".", "abc", "1.2.3", "-5", "1e3", "nan"] {
+            check(.invalidNumber) { _ = try InputParser.cents(from: text, decimalSeparator: ".") }
+        }
+        check(.invalidNumber) { _ = try InputParser.wholeNumber(from: "1.5") }
+    }
+
+    func testReadsAmounts() throws {
+        XCTAssertEqual(try InputParser.cents(from: " 250.75 ", decimalSeparator: "."), 25_075)
+        XCTAssertEqual(try InputParser.cents(from: ".5", decimalSeparator: "."), 50)
+        XCTAssertEqual(try InputParser.cents(from: "5.", decimalSeparator: "."), 500)
+        XCTAssertEqual(try InputParser.cents(from: "250,75", decimalSeparator: ","), 25_075)
+        XCTAssertEqual(try InputParser.cents(from: "1000000", decimalSeparator: "."), 100_000_000)
+        XCTAssertEqual(try InputParser.wholeNumber(from: ""), 0)
+        XCTAssertEqual(try InputParser.wholeNumber(from: "٤٠"), 40)
+    }
+
+    func testShareMessage() throws {
+        let staff = [Employee(name: "Ana", hours: 4, minutes: 40), Employee(name: "Ben", hours: 0, minutes: 5)]
+        let result = try TipCalculator.distribute(totalCents: 5_705, among: staff)
+        XCTAssertEqual(ResultFormatter.shareMessage(result), """
+        TipPool - Tip Distribution
+
+        TOTAL DISTRIBUTED
+        $57.05
+
+        Total working time: 4h 45m
+        Tips per hour: $12.01
+
+        Employee Payouts
+
+        Ana: $56.05 (4h 40m)
+        Ben: $1.00 (0h 5m)
+        """)
+    }
+
+    func testModelFlow() {
+        let model = TipPoolModel()
+        XCTAssertEqual(model.employees.count, 2)
+
+        model.setTotalTips("100")
+        model.setField(\.hours, of: model.employees[0].id, to: "3")
+        model.setField(\.hours, of: model.employees[1].id, to: "1")
+        model.setField(\.name, of: model.employees[1].id, to: "  Ben ")
+        model.calculate()
+        XCTAssertEqual(model.result?.payouts.map(\.employee.name), ["Employee 1", "Ben"])
+        XCTAssertEqual(model.result?.payouts.map(\.cents), [7_500, 2_500])
+
+        // Same text again, as a text field does when it loses focus, keeps the results.
+        model.setTotalTips("100")
+        XCTAssertNotNil(model.result)
+        model.setTotalTips("101")
+        XCTAssertNil(model.result)
+
+        model.removeEmployee(model.employees[0].id)
+        XCTAssertEqual(model.employees.map(\.name), ["  Ben "])
+        model.removeEmployee(model.employees[0].id)
+        XCTAssertEqual(model.employees.count, 1)
+        XCTAssertEqual(model.errorMessage, "At least one employee is required")
+
+        model.reset()
+        XCTAssertEqual(model.totalTips, "")
+        XCTAssertEqual(model.employees.count, 2)
+    }
+}
