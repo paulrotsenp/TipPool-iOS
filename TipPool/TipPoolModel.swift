@@ -36,6 +36,26 @@ final class TipPoolModel {
         return totalCents
     }
 
+    /// Stops the split when someone has tips but no working time,
+    /// because that person would get nothing.
+    private func checkMissingHours(_ staff: [Employee]) throws {
+        var names: [String] = []
+
+        for (entry, employee) in zip(employees, staff) {
+            if !isBlank(entry.tips) {
+                let tips = try InputParser.cents(from: entry.tips)
+
+                if tips > 0 && employee.hours == 0 && employee.minutes == 0 {
+                    names.append(employee.name)
+                }
+            }
+        }
+
+        if !names.isEmpty {
+            throw TipError.missingHours(names: names)
+        }
+    }
+
     private func isBlank(_ text: String) -> Bool {
         text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -88,9 +108,10 @@ final class TipPoolModel {
                     minutes: try InputParser.wholeNumber(from: entry.minutes)
                 )
             }
+            try checkMissingHours(staff)
             result = try TipCalculator.distribute(totalCents: cents, among: staff)
         } catch {
-            errorMessage = (error as? TipError)?.message ?? "Please enter valid numbers"
+            errorMessage = (error as? TipError)?.message ?? "Something went wrong. Check the tips and hours, then try again."
         }
     }
 
