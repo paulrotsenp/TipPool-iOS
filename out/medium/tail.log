@@ -1,0 +1,60 @@
+    t =   465.97s     Wait for com.rotsen.tippool to idle
+    t =   466.13s Waiting 5.0s for "Dark" Button to exist
+    t =   467.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Dark" Button`
+    t =   467.15s         Checking existence of `"Dark" Button`
+    t =   467.45s Tap "Dark" Button
+    t =   467.45s     Wait for com.rotsen.tippool to idle
+    t =   467.46s     Find the "Dark" Button
+    t =   467.56s     Check for interrupting elements affecting "Dark" Button
+    t =   467.62s     Synthesize event
+    t =   467.92s     Wait for com.rotsen.tippool to idle
+    t =   472.57s Tap Button (First Match)
+    t =   472.57s     Wait for com.rotsen.tippool to idle
+    t =   472.57s     Find the Button (First Match)
+    t =   472.61s     Check for interrupting elements affecting "BackButton" Button
+    t =   472.66s     Synthesize event
+    t =   472.97s     Wait for com.rotsen.tippool to idle
+    t =   473.32s Waiting 5.0s for Button (First Match) to exist
+    t =   474.37s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   474.37s         Checking existence of `Button (First Match)`
+    t =   474.44s Find the Button (First Match)
+    t =   474.53s Find the "Calculate Tip Split" Button
+    t =   474.61s Find the "Calculate Tip Split" Button
+    t =   474.69s Find the "Calculate Tip Split" Button
+    t =   474.77s Find the "Calculate Tip Split" Button
+    t =   474.85s Find the "Calculate Tip Split" Button
+    t =   474.94s Find the "Calculate Tip Split" Button
+    t =   475.01s Find the "Calculate Tip Split" Button
+    t =   475.09s Find the "Calculate Tip Split" Button
+    t =   475.17s Find the "Calculate Tip Split" Button
+    t =   475.25s Find the "Calculate Tip Split" Button
+    t =   475.33s Find the "Calculate Tip Split" Button
+    t =   475.42s Find the "Calculate Tip Split" Button
+    t =   475.49s Find the "Calculate Tip Split" Button
+    t =   475.58s Tap "Calculate Tip Split" Button
+    t =   475.58s     Wait for com.rotsen.tippool to idle
+    t =   475.59s     Find the "Calculate Tip Split" Button
+    t =   475.64s     Check for interrupting elements affecting "Calculate Tip Split" Button
+    t =   475.69s     Synthesize event
+    t =   475.99s     Wait for com.rotsen.tippool to idle
+    t =   476.41s Waiting 5.0s for "All tips accounted for" StaticText to exist
+    t =   477.43s     Checking `Expect predicate `existsNoRetry == 1` for object "All tips accounted for" StaticText`
+    t =   477.43s         Checking existence of `"All tips accounted for" StaticText`
+    t =   482.00s Tear Down
+Test Case '-[TipPoolUITests.StoreShots testStore]' passed (484.922 seconds).
+Test Suite 'StoreShots' passed at 2026-12-30 06:50:53.370.
+	 Executed 1 test, with 0 failures (0 unexpected) in 484.922 (484.936) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2026-12-30 06:50:53.371.
+	 Executed 1 test, with 0 failures (0 unexpected) in 484.922 (484.937) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 06:50:53.371.
+	 Executed 1 test, with 0 failures (0 unexpected) in 484.922 (484.943) seconds
+2026-12-30 06:51:34.166 xcodebuild[4846:19690] [MT] IDETestOperationsObserverDebug: 565.773 elapsed -- Testing started completed.
+2026-12-30 06:51:34.167 xcodebuild[4846:19690] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 06:51:34.167 xcodebuild[4846:19690] [MT] IDETestOperationsObserverDebug: 565.773 sec, +565.773 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2026.12.30_06-42-06-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
