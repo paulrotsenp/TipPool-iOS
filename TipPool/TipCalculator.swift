@@ -22,17 +22,30 @@ struct TipDistribution: Equatable, Codable{
     let payouts: [Payout]
 }
 enum TipError: Error, Equatable {
+    case missingTips
+    case dollarSign
     case invalidNumber
     case invalidTipAmount
     case invalidWorkingTime
     case noWorkingTime
+    case missingHours(names: [String])
 
     var message: String {
         switch self {
-        case .invalidNumber: return "Please enter valid numbers"
-        case .invalidTipAmount: return "Enter a valid tip amount"
-        case .invalidWorkingTime: return "Enter valid hours and minutes"
-        case .noWorkingTime: return "Total working time must be greater than zero"
+        case .missingTips:
+            return "Enter the total tips, or the tips each employee collected."
+        case .dollarSign:
+            return "Leave out the $ sign. Type only the number, like 25.50."
+        case .invalidNumber:
+            return "Type tips using numbers only, like 25.50."
+        case .invalidTipAmount:
+            return "Tips can't be more than $1,000,000."
+        case .invalidWorkingTime:
+            return "Hours must be a whole number from 0 to 168, and minutes from 0 to 59."
+        case .noWorkingTime:
+            return "Enter the hours of work for at least one employee."
+        case .missingHours(let names):
+            return "Hours of work are missing for \(names.joined(separator: ", ")). Everyone with tips needs their hours."
         }
     }
 }
