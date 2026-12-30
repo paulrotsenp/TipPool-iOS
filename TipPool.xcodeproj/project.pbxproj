@@ -14,11 +14,13 @@
 			remoteGlobalIDString = 7A1B00000000000000000001;
 			remoteInfo = TipPool;
 		};
+		7A1B00000000000000000060 = {isa = PBXContainerItemProxy; containerPortal = 7A1B00000000000000000003; proxyType = 1; remoteGlobalIDString = 7A1B00000000000000000001; remoteInfo = TipPool; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		7A1B00000000000000000004 /* TipPool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TipPool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A1B00000000000000000005 /* TipPoolTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TipPoolTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A1B00000000000000000061 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TipPoolUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +34,7 @@
 			path = TipPoolTests;
 			sourceTree = "<group>";
 		};
+		7A1B00000000000000000062 = {isa = PBXFileSystemSynchronizedRootGroup; path = TipPoolUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +52,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7A1B00000000000000000063 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,6 +61,7 @@
 			children = (
 				7A1B00000000000000000004 /* TipPool.app */,
 				7A1B00000000000000000005 /* TipPoolTests.xctest */,
+				7A1B00000000000000000061,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -66,6 +71,7 @@
 			children = (
 				7A1B00000000000000000006 /* TipPool */,
 				7A1B00000000000000000007 /* TipPoolTests */,
+				7A1B00000000000000000062,
 				7A1B00000000000000000008 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -114,6 +120,7 @@
 			productReference = 7A1B00000000000000000005 /* TipPoolTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		7A1B00000000000000000066 = {isa = PBXNativeTarget; buildConfigurationList = 7A1B00000000000000000067; buildPhases = (7A1B00000000000000000065, 7A1B00000000000000000063, 7A1B00000000000000000064); buildRules = (); dependencies = (7A1B00000000000000000068); fileSystemSynchronizedGroups = (7A1B00000000000000000062); name = TipPoolUITests; productName = TipPoolUITests; productReference = 7A1B00000000000000000061; productType = "com.apple.product-type.bundle.ui-testing"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -149,6 +156,7 @@
 			targets = (
 				7A1B00000000000000000001 /* TipPool */,
 				7A1B00000000000000000002 /* TipPoolTests */,
+				7A1B00000000000000000066,
 			);
 		};
 /* End PBXProject section */
@@ -168,6 +176,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7A1B00000000000000000064 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -185,6 +194,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7A1B00000000000000000065 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -193,6 +203,7 @@
 			target = 7A1B00000000000000000001 /* TipPool */;
 			targetProxy = 7A1B00000000000000000020 /* PBXContainerItemProxy */;
 		};
+		7A1B00000000000000000068 = {isa = PBXTargetDependency; target = 7A1B00000000000000000001; targetProxy = 7A1B00000000000000000060; };
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -357,6 +368,8 @@
 			};
 			name = Release;
 		};
+		7A1B00000000000000000069 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.rotsen.tippool.uitests; TEST_TARGET_NAME = TipPool; }; name = Debug; };
+		7A1B0000000000000000006A = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.rotsen.tippool.uitests; TEST_TARGET_NAME = TipPool; }; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -387,6 +400,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7A1B00000000000000000067 = {isa = XCConfigurationList; buildConfigurations = (7A1B00000000000000000069, 7A1B0000000000000000006A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = 7A1B00000000000000000003 /* Project object */;

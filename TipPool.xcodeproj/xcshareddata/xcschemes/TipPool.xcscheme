@@ -61,6 +61,9 @@
                ReferencedContainer = "container:TipPool.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference skipped = "NO">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "7A1B00000000000000000066" BuildableName = "TipPoolUITests.xctest" BlueprintName = "TipPoolUITests" ReferencedContainer = "container:TipPool.xcodeproj"></BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
