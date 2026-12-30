@@ -31,6 +31,19 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.border, lineWidth: 1))
     }
 
+    /// A pop-up with one message and an OK button.
+    func messageAlert(_ message: Binding<String?>, isActive: Bool = true) -> some View {
+        alert(
+            message.wrappedValue ?? "",
+            isPresented: Binding(
+                get: { isActive && message.wrappedValue != nil },
+                set: { if !$0 { message.wrappedValue = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
     func inputBox(padding: CGFloat = 12) -> some View {
         self
             .foregroundStyle(Theme.primaryText)

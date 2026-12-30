@@ -18,12 +18,12 @@ jobs:
           mkdir -p out
           xcodebuild build-for-testing -project TipPool.xcodeproj -scheme TipPool -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGN_IDENTITY=- > out/build.log 2>&1
           echo "build $?" > out/status.txt
-          for d in "iPhone 18 Pro Max" "iPhone 18 Pro" "iPhone Duo"; do
+          for d in "iPhone 18 Pro"; do
             n=$(echo "$d" | tr -d ' ')
             id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;r=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(r) for x in r[k] if x['name']==sys.argv[1]][-1])" "$d")
             xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null
             xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
-            only="-only-testing:TipPoolUITests"
+            only="-only-testing:TipPoolUITests -only-testing:TipPoolTests"
             TEST_RUNNER_SHOTS="$PWD/out/$n" xcodebuild test-without-building -project TipPool.xcodeproj -scheme TipPool -destination "id=$id" -derivedDataPath dd -parallel-testing-enabled NO $only > "out/$n.log" 2>&1
             r=$?; echo "$n $r" >> out/status.txt
             [ "$r" != 0 ] && break

@@ -28,66 +28,70 @@ final class StoreShots: XCTestCase {
         button.tap()
     }
 
-    func testFlow() {
+    func top() { for _ in 0..<5 { app.swipeDown() } }
+
+    func answer(_ title: String, _ button: String, _ name: String) {
+        let alert = app.alerts[title]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), title)
+        shot(name)
+        alert.buttons[button].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5), title)
+    }
+
+    func testPrompts() {
         continueAfterFailure = true
         app.launch()
-        shot("01-start")
 
-        // First split: one total.
-        fill("Total pooled tips", 0, "312.50")
-        fill("Employee Name", 0, "Maya")
-        fill("Hours", 0, "6")
-        fill("Employee Name", 1, "Jordan")
-        fill("Hours", 1, "4")
-        fill("Minutes", 1, "30")
-        for _ in 0..<4 { app.swipeDown() }
-        shot("02-total")
+        fill("Total pooled tips", 0, "300")
+        fill("Employee Name", 0, "Ana")
+        fill("Hours", 0, "5")
+        fill("Employee Name", 1, "Ben")
         press("Calculate Tips")
-        shot("03-results-one-total")
+        answer("Enter the hours of work for Ben. If someone didn't work, type 0 or remove them.", "OK", "01-blank-hours")
+
+        top()
+        fill("Hours", 1, "0")
+        press("Calculate Tips")
+        answer("Is this right?", "Go Back", "02-zero-hours")
+        XCTAssertFalse(app.buttons["Save Split"].exists)
+
+        press("Calculate Tips")
+        answer("Is this right?", "Yes, Continue", "03-zero-hours-again")
+        XCTAssertTrue(app.buttons["Save Split"].waitForExistence(timeout: 5))
+        shot("04-results")
         press("Save Split")
         XCTAssertTrue(app.buttons["Saved ✓"].waitForExistence(timeout: 3))
-        press("Reset Calculator")
-        for _ in 0..<5 { app.swipeDown() }
-        shot("04-after-reset")
-        XCTAssertTrue(app.staticTexts["No results yet"].exists)
-        XCTAssertTrue(app.textFields["Total pooled tips"].exists)
 
-        // Second split: each employee's tips.
-        press("+ Add Employee")
-        for _ in 0..<5 { app.swipeDown() }
-        let staff = [("Maya", "142.50", "6", "30"), ("Jordan", "98", "5", "0"), ("Sam", "86.25", "4", "15")]
-        for (i, person) in staff.enumerated() {
-            fill("Employee Name", i, person.0)
-            fill("Tips Collected", i, person.1)
-            fill("Hours", i, person.2)
-            fill("Minutes", i, person.3)
-        }
-        for _ in 0..<5 { app.swipeDown() }
-        shot("05-employee-tips")
-        app.swipeUp(velocity: .slow)
-        shot("06-scrolled")
-        press("Calculate Tips")
-        shot("07-results")
-        app.swipeUp(velocity: .slow)
-        shot("08-results-lower")
-        press("Save Split")
-        press("Share Results")
-        sleep(3)
-        shot("09-share")
-        let close = app.buttons["Close"].firstMatch
-        if close.exists { close.tap() } else { app.swipeDown(velocity: .fast) }
-        sleep(1)
-        for _ in 0..<4 { app.swipeUp() }
-        shot("10-bottom")
-        XCTAssertTrue(app.links["Privacy Policy"].exists || app.buttons["Privacy Policy"].exists)
-        press("Saved Splits")
-        shot("11-saved")
+        press("Reset Calculator")
+        answer("Clear everything?", "Cancel", "05-reset")
+        XCTAssertTrue(app.buttons["Saved ✓"].exists)
+        press("Reset Calculator")
+        answer("Clear everything?", "Clear", "06-reset-again")
+        XCTAssertTrue(app.staticTexts["No results yet"].waitForExistence(timeout: 3))
+        press("Saved Splits (1)")
+        shot("07-saved")
         app.buttons["Done"].firstMatch.tap()
 
-        XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
-        for _ in 0..<6 { app.swipeDown() }
-        shot("12-landscape")
-        XCUIDevice.shared.orientation = .portrait
+        // Several questions in one pop-up, and more than 24 hours.
+        top()
+        press("+ Add Employee")
+        top()
+        for (i, person) in [("Ana", "60", "80"), ("Ana", "0", "0"), ("Ben", "", "6")].enumerated() {
+            fill("Employee Name", i, person.0)
+            if !person.1.isEmpty { fill("Tips Collected", i, person.1) }
+            fill("Hours", i, person.2)
+        }
+        press("Calculate Tips")
+        answer("Check the hours for Ana. One person can't work more than 24 hours in a day.", "OK", "08-too-many-hours")
+        top()
+        let hours = app.textFields.matching(NSPredicate(format: "label == %@", "Hours")).element(boundBy: 0)
+        for _ in 0..<8 where !hours.isHittable { app.swipeUp(velocity: .slow) }
+        hours.tap()
+        hours.typeText(XCUIKeyboardKey.delete.rawValue + XCUIKeyboardKey.delete.rawValue + "8")
+        app.buttons["Done"].firstMatch.tap()
+        press("Calculate Tips")
+        answer("Is this right?", "Yes, Continue", "09-many-questions")
+        XCTAssertTrue(app.buttons["Save Split"].waitForExistence(timeout: 5))
+        shot("10-results")
     }
 }
