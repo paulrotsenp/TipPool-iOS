@@ -1,0 +1,250 @@
+2026-12-30 03:33:04.325661+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.325758+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.325863+0000 TipPool[9684:34448] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.325931+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326019+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326073+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326126+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326316+0000 TipPool[9684:34448] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326600+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326660+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326717+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.326786+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327223+0000 TipPool[9684:34448] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327297+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327348+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327406+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327469+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327663+0000 TipPool[9684:34448] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327755+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327852+0000 TipPool[9684:34448] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327930+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-30 03:33:04.327987+0000 TipPool[9684:34448] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+Test Case '-[TipPoolTests.EmployeeNameTests testNameBoxDropsNumbersWhileTyping]' passed (8.628 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' started (Iteration 1 of 3).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' started (Iteration 2 of 3).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' started (Iteration 3 of 3).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' passed (0.000 seconds).
+Test Suite 'EmployeeNameTests' passed at 2026-12-30 03:33:04.697.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 38.734 (38.740) seconds
+Test Suite 'TipPoolTests.xctest' passed at 2026-12-30 03:33:04.697.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 38.734 (38.741) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 03:33:04.698.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 38.734 (38.742) seconds
+2026-12-30 03:33:04.698063+0000 TipPool[9684:34448] [API] cannot add handler to 0 from 0 - dropping
+2026-12-30 03:33:04.698156+0000 TipPool[9684:34448] [API] cannot add handler to 0 from 0 - dropping
+2026-12-30 03:33:07.131953+0000 TipPoolUITests-Runner[9829:36286] [Default] Running tests...
+objc[9829]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.aieg7J/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108028310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.aieg7J/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10805c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-30 03:33:11.403.
+Test Suite 'TipPoolUITests.xctest' started at 2026-12-30 03:33:11.403.
+Test Suite 'StoreShots' started at 2026-12-30 03:33:11.403.
+Test Case '-[TipPoolUITests.StoreShots testNameBox]' started (Iteration 1 of 3).
+    t =     0.00s Start Test at 2026-12-30 03:33:11.406
+    t =     0.33s Set Up
+    t =     0.33s Open com.rotsen.tippool
+    t =     0.33s     Launch com.rotsen.tippool
+2026-12-30 03:33:12.523 xcodebuild[9232:32375] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-30 03:33:12.523 xcodebuild[9232:32375] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.37s         Setting up automation session
+    t =     4.07s         Wait for com.rotsen.tippool to idle
+    t =     5.40s Tap TextField (Element at index 0)
+    t =     5.40s     Wait for com.rotsen.tippool to idle
+    t =     5.40s     Find the TextField (Element at index 0)
+    t =     5.48s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     5.53s     Synthesize event
+    t =     5.96s     Wait for com.rotsen.tippool to idle
+<unknown>:0: warning: -[TipPoolUITests.StoreShots testNameBox] : Invalid frame dimension (negative or non-finite).
+    t =     6.22s Type '7' into "Enter employee name" TextField
+    t =     6.22s     Wait for com.rotsen.tippool to idle
+    t =     6.57s     Find the "Enter employee name" TextField
+    t =     6.63s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     6.67s     Synthesize event
+    t =     6.89s     Wait for com.rotsen.tippool to idle
+    t =     7.90s Find the "Enter employee name" TextField
+NAMEBOX typed 7 shows Optional(Enter employee name)
+    t =     7.95s Find the "Enter employee name" TextField
+    t =     7.99s Type '..' into "Enter employee name" TextField
+    t =     7.99s     Wait for com.rotsen.tippool to idle
+    t =     8.00s     Find the "Enter employee name" TextField
+    t =     8.03s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     8.07s     Synthesize event
+    t =     8.31s     Wait for com.rotsen.tippool to idle
+    t =     9.32s Find the "Enter employee name" TextField
+NAMEBOX typed .. shows Optional(Enter employee name)
+    t =     9.38s Find the "Enter employee name" TextField
+    t =     9.43s Type 'J4o@s' into "Enter employee name" TextField
+    t =     9.43s     Wait for com.rotsen.tippool to idle
+    t =     9.43s     Find the "Enter employee name" TextField
+    t =     9.48s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     9.51s     Synthesize event
+    t =     9.81s     Wait for com.rotsen.tippool to idle
+    t =    10.82s Find the "Enter employee name" TextField
+NAMEBOX typed J4o@s shows Optional(Jos)
+    t =    10.85s Find the "Enter employee name" TextField
+    t =    10.88s Type '99!' into "Enter employee name" TextField
+    t =    10.88s     Wait for com.rotsen.tippool to idle
+    t =    10.89s     Find the "Enter employee name" TextField
+    t =    10.92s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =    10.96s     Synthesize event
+    t =    11.22s     Wait for com.rotsen.tippool to idle
+    t =    12.23s Find the "Enter employee name" TextField
+NAMEBOX typed 99! shows Optional(Jos)
+    t =    12.26s Find the "Enter employee name" TextField
+    t =    12.30s Type ' R..' into "Enter employee name" TextField
+    t =    12.30s     Wait for com.rotsen.tippool to idle
+    t =    12.30s     Find the "Enter employee name" TextField
+    t =    12.33s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =    12.37s     Synthesize event
+    t =    12.65s     Wait for com.rotsen.tippool to idle
+    t =    13.66s Find the "Enter employee name" TextField
+NAMEBOX typed  R.. shows Optional(Jos R.)
+    t =    13.70s Find the "Enter employee name" TextField
+    t =    14.88s Tear Down
+Test Case '-[TipPoolUITests.StoreShots testNameBox]' passed (15.177 seconds).
+Test Case '-[TipPoolUITests.StoreShots testNameBox]' started (Iteration 2 of 3).
+    t =     0.00s Start Test at 2026-12-30 03:33:26.584
+    t =     0.02s Set Up
+    t =     0.02s Open com.rotsen.tippool
+    t =     0.02s     Launch com.rotsen.tippool
+    t =     0.02s         Terminate com.rotsen.tippool:9866
+2026-12-30 03:33:27.623 xcodebuild[9232:32375] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-30 03:33:27.623 xcodebuild[9232:32375] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.25s         Setting up automation session
+    t =     3.74s         Wait for com.rotsen.tippool to idle
+    t =     5.19s Tap TextField (Element at index 0)
+    t =     5.19s     Wait for com.rotsen.tippool to idle
+    t =     5.19s     Find the TextField (Element at index 0)
+    t =     5.29s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     5.32s     Synthesize event
+    t =     5.62s     Wait for com.rotsen.tippool to idle
+<unknown>:0: warning: -[TipPoolUITests.StoreShots testNameBox] : Invalid frame dimension (negative or non-finite).
+    t =     5.95s Type '7' into "Enter employee name" TextField
+    t =     5.95s     Wait for com.rotsen.tippool to idle
+    t =     6.34s     Find the "Enter employee name" TextField
+    t =     6.42s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     6.47s     Synthesize event
+    t =     6.69s     Wait for com.rotsen.tippool to idle
+    t =     7.70s Find the "Enter employee name" TextField
+NAMEBOX typed 7 shows Optional(Enter employee name)
+    t =     7.76s Find the "Enter employee name" TextField
+    t =     7.80s Type '..' into "Enter employee name" TextField
+    t =     7.81s     Wait for com.rotsen.tippool to idle
+    t =     7.81s     Find the "Enter employee name" TextField
+    t =     7.86s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     7.90s     Synthesize event
+    t =     8.15s     Wait for com.rotsen.tippool to idle
+    t =     9.16s Find the "Enter employee name" TextField
+NAMEBOX typed .. shows Optional(Enter employee name)
+    t =     9.21s Find the "Enter employee name" TextField
+    t =     9.26s Type 'J4o@s' into "Enter employee name" TextField
+    t =     9.26s     Wait for com.rotsen.tippool to idle
+    t =     9.26s     Find the "Enter employee name" TextField
+    t =     9.31s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     9.35s     Synthesize event
+    t =     9.64s     Wait for com.rotsen.tippool to idle
+    t =    10.65s Find the "Enter employee name" TextField
+NAMEBOX typed J4o@s shows Optional(Jos)
+    t =    10.70s Find the "Enter employee name" TextField
+    t =    10.74s Type '99!' into "Enter employee name" TextField
+    t =    10.74s     Wait for com.rotsen.tippool to idle
+    t =    10.75s     Find the "Enter employee name" TextField
+    t =    10.79s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =    10.83s     Synthesize event
+    t =    11.09s     Wait for com.rotsen.tippool to idle
+    t =    12.10s Find the "Enter employee name" TextField
+NAMEBOX typed 99! shows Optional(Jos)
+    t =    12.15s Find the "Enter employee name" TextField
+    t =    12.20s Type ' R..' into "Enter employee name" TextField
+    t =    12.20s     Wait for com.rotsen.tippool to idle
+    t =    12.20s     Find the "Enter employee name" TextField
+    t =    12.25s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =    12.29s     Synthesize event
+    t =    12.56s     Wait for com.rotsen.tippool to idle
+    t =    13.57s Find the "Enter employee name" TextField
+NAMEBOX typed  R.. shows Optional(Jos R.)
+    t =    13.63s Find the "Enter employee name" TextField
+    t =    14.79s Tear Down
+Test Case '-[TipPoolUITests.StoreShots testNameBox]' passed (15.064 seconds).
+Test Case '-[TipPoolUITests.StoreShots testNameBox]' started (Iteration 3 of 3).
+    t =     0.00s Start Test at 2026-12-30 03:33:41.650
+    t =     0.02s Set Up
+    t =     0.02s Open com.rotsen.tippool
+    t =     0.02s     Launch com.rotsen.tippool
+    t =     0.02s         Terminate com.rotsen.tippool:10230
+2026-12-30 03:33:42.680 xcodebuild[9232:32375] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-30 03:33:42.680 xcodebuild[9232:32375] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.25s         Setting up automation session
+    t =     3.91s         Wait for com.rotsen.tippool to idle
+    t =     5.37s Tap TextField (Element at index 0)
+    t =     5.37s     Wait for com.rotsen.tippool to idle
+    t =     5.37s     Find the TextField (Element at index 0)
+    t =     5.55s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     5.58s     Synthesize event
+    t =     5.88s     Wait for com.rotsen.tippool to idle
+<unknown>:0: warning: -[TipPoolUITests.StoreShots testNameBox] : Invalid frame dimension (negative or non-finite).
+    t =     6.24s Type '7' into "Enter employee name" TextField
+    t =     6.24s     Wait for com.rotsen.tippool to idle
+    t =     6.62s     Find the "Enter employee name" TextField
+    t =     6.71s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     6.78s     Synthesize event
+    t =     7.00s     Wait for com.rotsen.tippool to idle
+    t =     8.01s Find the "Enter employee name" TextField
+NAMEBOX typed 7 shows Optional(Enter employee name)
+    t =     8.07s Find the "Enter employee name" TextField
+    t =     8.12s Type '..' into "Enter employee name" TextField
+    t =     8.12s     Wait for com.rotsen.tippool to idle
+    t =     8.13s     Find the "Enter employee name" TextField
+    t =     8.18s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     8.23s     Synthesize event
+    t =     8.48s     Wait for com.rotsen.tippool to idle
+    t =     9.48s Find the "Enter employee name" TextField
+NAMEBOX typed .. shows Optional(Enter employee name)
+    t =     9.53s Find the "Enter employee name" TextField
+    t =     9.58s Type 'J4o@s' into "Enter employee name" TextField
+    t =     9.58s     Wait for com.rotsen.tippool to idle
+    t =     9.58s     Find the "Enter employee name" TextField
+    t =     9.63s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =     9.68s     Synthesize event
+    t =     9.97s     Wait for com.rotsen.tippool to idle
+    t =    10.99s Find the "Enter employee name" TextField
+NAMEBOX typed J4o@s shows Optional(Jos)
+    t =    11.04s Find the "Enter employee name" TextField
+    t =    11.24s Type '99!' into "Enter employee name" TextField
+    t =    11.24s     Wait for com.rotsen.tippool to idle
+    t =    11.24s     Find the "Enter employee name" TextField
+    t =    11.30s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =    11.34s     Synthesize event
+    t =    11.61s     Wait for com.rotsen.tippool to idle
+    t =    12.62s Find the "Enter employee name" TextField
+NAMEBOX typed 99! shows Optional(Jos)
+    t =    12.68s Find the "Enter employee name" TextField
+    t =    12.72s Type ' R..' into "Enter employee name" TextField
+    t =    12.72s     Wait for com.rotsen.tippool to idle
+    t =    12.72s     Find the "Enter employee name" TextField
+    t =    12.78s     Check for interrupting elements affecting "Enter employee name" TextField
+    t =    12.82s     Synthesize event
+    t =    13.10s     Wait for com.rotsen.tippool to idle
+    t =    14.10s Find the "Enter employee name" TextField
+NAMEBOX typed  R.. shows Optional(Jos R.)
+    t =    14.15s Find the "Enter employee name" TextField
+    t =    15.33s Tear Down
+Test Case '-[TipPoolUITests.StoreShots testNameBox]' passed (15.568 seconds).
+Test Suite 'StoreShots' passed at 2026-12-30 03:33:57.218.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 45.809 (45.815) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2026-12-30 03:33:57.219.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 45.809 (45.816) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 03:33:57.219.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 45.809 (45.817) seconds
+2026-12-30 03:34:18.959 xcodebuild[9232:32375] [MT] IDETestOperationsObserverDebug: 126.496 elapsed -- Testing started completed.
+2026-12-30 03:34:18.959 xcodebuild[9232:32375] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 03:34:18.959 xcodebuild[9232:32375] [MT] IDETestOperationsObserverDebug: 126.496 sec, +126.496 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2026.12.30_03-32-12-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
