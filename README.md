@@ -1,6 +1,6 @@
-# TipPool for iPhone
+# TipSera for iPhone
 
-TipPool splits a pool of tips among restaurant and bar staff by the time each person worked. It is the SwiftUI version of my Android app, which is written in Java.
+TipSera splits a pool of tips among restaurant and bar staff by the time each person worked. It is the SwiftUI version of my Android app, which is written in Java.
 
 ## Features
 
