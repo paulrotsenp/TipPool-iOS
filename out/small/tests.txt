@@ -1,4 +1,0 @@
-Test Case '-[TipPoolUITests.DesignShots testSettings]' passed (343.704 seconds).
-	 Executed 1 test, with 0 failures (0 unexpected) in 343.704 (343.948) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 343.704 (343.949) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 343.704 (343.956) seconds

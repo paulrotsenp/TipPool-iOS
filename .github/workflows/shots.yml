@@ -12,11 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: normal, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolTests -only-testing:TipPoolUITests/DesignShots/testMain"}
-          - {name: settings, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests/DesignShots/testSettings"}
-          - {name: popups, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests/DesignShots/testPopups -only-testing:TipPoolUITests/DesignShots/testIndividual"}
-          - {name: small, device: "SE", tests: "-only-testing:TipPoolUITests/DesignShots/testSettings"}
-          - {name: largetext, device: "SE", tests: "-only-testing:TipPoolUITests/DesignShots/testLargeText"}
+          - {name: large, device: "iPhone 18 Pro Max", tests: "-only-testing:TipPoolUITests/StoreShots"}
+          - {name: medium, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests/StoreShots"}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -37,7 +34,7 @@ jobs:
           echo "build $?" > out/$n/status.txt
           grep -E 'error:|warning:' build.log | sort -u > out/$n/issues.txt
           xcrun simctl bootstatus "$id" >/dev/null
-          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
           TEST_RUNNER_SHOTS="$PWD/out/$n" xcodebuild test-without-building -project TipPool.xcodeproj -scheme TipPool -destination "id=$id" -derivedDataPath dd -parallel-testing-enabled NO ${{ matrix.tests }} > test.log 2>&1
           echo "test $?" >> out/$n/status.txt
           grep -E 'error:|Test Case.*(passed|failed)|Executed' test.log | grep -v hapi | cut -c1-300 > out/$n/tests.txt

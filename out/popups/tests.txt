@@ -1,5 +1,0 @@
-Test Case '-[TipPoolUITests.DesignShots testIndividual]' passed (355.524 seconds).
-Test Case '-[TipPoolUITests.DesignShots testPopups]' passed (231.587 seconds).
-	 Executed 2 tests, with 0 failures (0 unexpected) in 587.111 (587.148) seconds
-	 Executed 2 tests, with 0 failures (0 unexpected) in 587.111 (587.156) seconds
-	 Executed 2 tests, with 0 failures (0 unexpected) in 587.111 (587.163) seconds

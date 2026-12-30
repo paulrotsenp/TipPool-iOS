@@ -1,3 +1,0 @@
-2026-12-30 05:06:22.466 appintentsmetadataprocessor[4541:19219] warning: Metadata extraction skipped, no AppIntents.framework dependency found
-2026-12-30 05:06:23.743 appintentsmetadataprocessor[4552:19260] warning: Metadata extraction skipped, no AppIntents.framework dependency found
-2026-12-30 05:06:24.977 appintentsmetadataprocessor[4586:19354] warning: Metadata extraction skipped, no AppIntents.framework dependency found
