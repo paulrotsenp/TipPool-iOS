@@ -9,8 +9,11 @@ struct ContentView: View {
     @State private var shownResult: TipDistribution?
     @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
-    @State private var isAskingToClear = false
+    @State private var isShowingSettings = false
+    @AppStorage("currency") private var currency = Currency.usd
+    @AppStorage("haptics") private var hasHaptics = true
     @FocusState private var isTyping: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         NavigationStack {
@@ -51,6 +54,14 @@ struct ContentView: View {
                     onStartNew: clearEverything
                 )
             }
+            .navigationDestination(isPresented: $isShowingSettings) {
+                SettingsView(
+                    savedSplitCount: store.savedSplits.count,
+                    canReset: model.hasInput,
+                    onShowSavedSplits: { isShowingHistory = true },
+                    onReset: clearEverything
+                )
+            }
             .alert("Is this right?", isPresented: isAskingQuestions) {
                 Button("Go Back", role: .cancel) {}
                 Button("Yes, Continue") {
@@ -66,7 +77,6 @@ struct ContentView: View {
             } message: { employee in
                 Text("This removes \(model.displayName(of: employee)) and what you typed for them.")
             }
-            .clearAlert(isPresented: $isAskingToClear, onClear: clearEverything)
         }
         .tint(Theme.primaryGreen)
         .sheet(item: $editedEmployee) { employee in
@@ -75,6 +85,11 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingHistory) {
             HistoryView(store: store)
         }
+        .onChange(of: currency, initial: true) { model.setCurrency(currency) }
+        .sensoryFeedback(trigger: model.tipMode) { hasHaptics ? .selection : nil }
+        .sensoryFeedback(trigger: shownResult) { _, new in hasHaptics && new != nil ? .success : nil }
+        .sensoryFeedback(trigger: savedResult) { _, new in hasHaptics && new != nil ? .success : nil }
+        .sensoryFeedback(trigger: model.errorMessage) { _, new in hasHaptics && new != nil ? .error : nil }
         .messageAlert($model.errorMessage)
         .messageAlert($store.errorMessage, isActive: !isShowingHistory)
     }
@@ -93,38 +108,23 @@ struct ContentView: View {
                     .foregroundStyle(Theme.secondaryText)
             }
             Spacer()
-            settingsMenu
+            settingsButton
         }
         .padding(.horizontal, 4)
     }
 
-    private var settingsMenu: some View {
-        Menu {
-            Button("Saved Splits (\(store.savedSplits.count))", systemImage: "bookmark") {
-                isTyping = false
-                isShowingHistory = true
-            }
-            Button("Reset Calculator", systemImage: "arrow.clockwise") {
-                isTyping = false
-                isAskingToClear = true
-            }
-            .disabled(!model.hasInput)
-
-            Section {
-                Link(destination: AppLinks.privacyPolicy) {
-                    Label("Privacy Policy", systemImage: "hand.raised")
-                }
-                Link(destination: AppLinks.support) {
-                    Label("Support", systemImage: "questionmark.circle")
-                }
-            }
+    private var settingsButton: some View {
+        Button {
+            isTyping = false
+            isShowingSettings = true
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(Theme.darkGreen)
                 .frame(width: 48, height: 48)
-                .background(Theme.paleText, in: Circle())
+                .background(Theme.lightGreen, in: Circle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("Settings")
     }
 
@@ -132,7 +132,9 @@ struct ContentView: View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Text("Employees")
-                    .font(.title3.bold())
+                    .font(.title3.weight(.heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(Theme.primaryText)
                     .accessibilityAddTraits(.isHeader)
                 Text("\(model.employees.count)")
@@ -142,7 +144,10 @@ struct ContentView: View {
                     .padding(.vertical, 4)
                     .background(Theme.border, in: RoundedRectangle(cornerRadius: 9))
                 Spacer()
-                addButton
+                // Very large text leaves no room here. The button below the list does the same.
+                if !textSize.isAccessibilitySize {
+                    addButton
+                }
             }
 
             ForEach(model.employees) { employee in
@@ -222,6 +227,7 @@ struct ContentView: View {
         model.reset()
         savedResult = nil
         shownResult = nil
+        isShowingSettings = false
     }
 
     // MARK: - Pop-ups

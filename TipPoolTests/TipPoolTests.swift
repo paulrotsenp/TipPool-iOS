@@ -43,7 +43,7 @@ final class TipPoolTests: XCTestCase {
         }
         check(.missingTips) { _ = try InputParser.cents(from: " ", decimalSeparator: ".") }
         for text in ["$", "$25.50", "25.50$"] {
-            check(.dollarSign) { _ = try InputParser.cents(from: text, decimalSeparator: ".") }
+            check(.currencySign("$")) { _ = try InputParser.cents(from: text, decimalSeparator: ".") }
         }
         check(.invalidWorkingTime) { _ = try InputParser.wholeNumber(from: "1.5") }
     }
@@ -156,7 +156,7 @@ final class TipPoolTests: XCTestCase {
         // The tips box is only on screen in Individual Tips.
         check(nil, EmployeeEntry(tips: "$5"), in: model)
         model.setTipMode(.individual)
-        check(.dollarSign, EmployeeEntry(tips: "$5"), in: model)
+        check(.currencySign("$"), EmployeeEntry(tips: "$5"), in: model)
     }
 
     func testSavingAnEmployee() {
@@ -181,9 +181,9 @@ final class TipPoolTests: XCTestCase {
     }
 
     func testShowsAmountsAndHours() {
-        XCTAssertEqual(ResultFormatter.money(5), "$0.05")
-        XCTAssertEqual(ResultFormatter.money(100_000), "$1,000.00")
-        XCTAssertEqual(ResultFormatter.money(100_000_000), "$1,000,000.00")
+        XCTAssertEqual(ResultFormatter.money(5, .usd), "$0.05")
+        XCTAssertEqual(ResultFormatter.money(100_000, .usd), "$1,000.00")
+        XCTAssertEqual(ResultFormatter.money(100_000_000, .usd), "$1,000,000.00")
         XCTAssertEqual(ResultFormatter.decimalHours(19 * 60), "19.0 hrs")
         XCTAssertEqual(ResultFormatter.decimalHours(4 * 60 + 45), "4.8 hrs")
         XCTAssertEqual(ResultFormatter.decimalHours(59), "1.0 hrs")
@@ -334,5 +334,35 @@ final class TipPoolTests: XCTestCase {
         model.calculate()
         XCTAssertNil(model.result)
         XCTAssertEqual(model.errorMessage, "Leave out the $ sign. Type only the number, like 25.50.")
+    }
+
+    func testCurrencyChangesTheSignOnly() {
+        let model = TipPoolModel()
+        model.setTotalTips("1000")
+        fill(model, 0, hours: "1")
+        fill(model, 1, hours: "1")
+        model.calculate()
+        XCTAssertEqual(model.result?.currency, .usd)
+
+        model.setCurrency(.php)
+        XCTAssertNil(model.result)
+        model.calculate()
+        XCTAssertEqual(model.result?.totalCents, 100_000)
+        XCTAssertEqual(model.result.map(ResultFormatter.shareMessage)?.contains("Employee 1: ₱500.00"), true)
+        XCTAssertEqual(ResultFormatter.money(1_050, .eur), "€10.50")
+        XCTAssertEqual(ResultFormatter.money(1_050, .gbp), "£10.50")
+
+        XCTAssertThrowsError(try InputParser.cents(from: "€5", decimalSeparator: ".")) {
+            XCTAssertEqual(($0 as? TipError)?.message, "Leave out the € sign. Type only the number, like 25.50.")
+        }
+    }
+
+    func testSplitsSavedBeforeCurrenciesOpenAsDollars() throws {
+        let old = #"{"totalCents":100,"totalMinutes":60,"centsPerHour":100,"payouts":[]}"#
+        XCTAssertEqual(try JSONDecoder().decode(TipDistribution.self, from: Data(old.utf8)).currency, .usd)
+
+        let euros = try TipCalculator.distribute(totalCents: 100, among: [worker(1)], currency: .eur)
+        let copy = try JSONDecoder().decode(TipDistribution.self, from: JSONEncoder().encode(euros))
+        XCTAssertEqual(copy, euros)
     }
 }

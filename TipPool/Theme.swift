@@ -1,17 +1,17 @@
 import SwiftUI
 
 enum Theme {
-    static let primaryGreen = Color(hex: 0x0F6B3A)
-    static let darkGreen = Color(hex: 0x003C22)
+    static let primaryGreen = Color(light: 0x0F6B3A, dark: 0x5FCB8C)
+    static let darkGreen = Color(light: 0x003C22, dark: 0xDDF3E6)
     static let selectedGreen = Color(hex: 0x15803A)
-    static let lightGreen = Color(hex: 0xDFF2E0)
-    static let barGreen = Color(hex: 0xCBE1D2)
-    static let background = Color(hex: 0xF3F5F3)
-    static let card = Color.white
-    static let primaryText = Color(hex: 0x071B11)
-    static let secondaryText = Color(hex: 0x5A6A61)
-    static let deleteRed = Color(hex: 0xC4262A)
-    static let border = Color(hex: 0xDCE5DF)
+    static let lightGreen = Color(light: 0xDFF2E0, dark: 0x1B3D2B)
+    static let barGreen = Color(light: 0xCBE1D2, dark: 0x2A4335)
+    static let background = Color(light: 0xF3F5F3, dark: 0x0C1410)
+    static let card = Color(light: 0xFFFFFF, dark: 0x18231D)
+    static let primaryText = Color(light: 0x071B11, dark: 0xF0F5F2)
+    static let secondaryText = Color(light: 0x5A6A61, dark: 0xA5B5AC)
+    static let deleteRed = Color(light: 0xC4262A, dark: 0xFF7373)
+    static let border = Color(light: 0xDCE5DF, dark: 0x2E3D35)
     static let paleText = Color(hex: 0xD6E8DD)
 
     static let greenGradient = LinearGradient(
@@ -22,6 +22,13 @@ enum Theme {
 }
 
 extension Color {
+    /// A color that changes with light and dark mode.
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
+        })
+    }
+
     init(hex: UInt32) {
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255,
@@ -57,6 +64,13 @@ extension View {
             .frame(minHeight: 48)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border, lineWidth: 1))
+    }
+
+    /// Keeps scrolled content from showing through the title.
+    func solidTitleBar() -> some View {
+        self
+            .toolbarBackground(Theme.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
     }
 
     /// A pop-up with one message and an OK button.

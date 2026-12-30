@@ -29,7 +29,7 @@ struct TotalTipsCard: View {
     private var typedTotal: some View {
         ZStack(alignment: .leading) {
             HStack(spacing: 2) {
-                Text("$")
+                Text(model.currency.symbol)
                     .accessibilityHidden(true)
                 TextField(
                     "Total pooled tips",
@@ -43,7 +43,7 @@ struct TotalTipsCard: View {
             }
             .opacity(finishedTotal == nil ? 1 : 0.011)
 
-            // After typing, 1000 is shown as $1,000.00. Tapping it types again.
+            // After typing, 1000 is shown as 1,000.00 with its sign. Tapping it types again.
             if let finishedTotal {
                 Text(finishedTotal)
                     .lineLimit(1)
@@ -63,7 +63,7 @@ struct TotalTipsCard: View {
 
     private var addedTotal: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(formattedTotal ?? "$0.00")
+            Text(formattedTotal ?? model.money(0))
                 .font(.title.bold())
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -82,7 +82,7 @@ struct TotalTipsCard: View {
     /// Nil when the total is blank or not a valid amount.
     private var formattedTotal: String? {
         guard let cents = try? model.totalCents() else { return nil }
-        return ResultFormatter.money(cents)
+        return model.money(cents)
     }
 
     private var totalHours: String {

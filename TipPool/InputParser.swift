@@ -5,7 +5,9 @@ import Foundation
 enum InputParser {
     static func cents(from text: String, decimalSeparator: String = Locale.current.decimalSeparator ?? ".") throws -> Int {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw TipError.missingTips }
-        guard !text.contains("$") else { throw TipError.dollarSign }
+        if let currency = Currency.allCases.first(where: { text.contains($0.symbol) }) {
+            throw TipError.currencySign(currency.symbol)
+        }
         let normalized = asciiDigits(text).replacingOccurrences(of: decimalSeparator, with: ".")
         guard normalized.contains(where: \.isNumber),
               normalized.allSatisfy({ $0.isNumber || $0 == "." }),

@@ -28,6 +28,7 @@ enum TipMode {
 @Observable
 final class TipPoolModel {
     private(set) var tipMode = TipMode.pooled
+    private(set) var currency = Currency.usd
     private(set) var totalTips = ""
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
     private(set) var result: TipDistribution?
@@ -98,7 +99,7 @@ final class TipPoolModel {
         var questions: [String] = []
 
         if tipMode == .pooled && totalCents == 0 {
-            questions.append("The total tips are $0.00, so everyone gets $0.00.")
+            questions.append("The total tips are \(money(0)), so everyone gets \(money(0)).")
         }
 
         for (entry, employee) in zip(employees, staff) {
@@ -107,14 +108,14 @@ final class TipPoolModel {
             let tips = isCounted ? try InputParser.cents(from: entry.tips) : 0
 
             if employee.totalMinutes == 0 {
-                let collected = tips > 0 ? " but collected \(ResultFormatter.money(tips))" : ""
-                questions.append("\(employee.name) worked 0 hours\(collected). They will get $0.00.")
+                let collected = tips > 0 ? " but collected \(money(tips))" : ""
+                questions.append("\(employee.name) worked 0 hours\(collected). They will get \(money(0)).")
             }
 
             if tipMode == .individual && tips == 0 {
                 questions.append(isBlank(entry.tips)
-                    ? "\(employee.name) has no tips typed in, so they count as $0.00."
-                    : "\(employee.name) collected $0.00 in tips.")
+                    ? "\(employee.name) has no tips typed in, so they count as \(money(0))."
+                    : "\(employee.name) collected \(money(0)) in tips.")
             }
         }
 
@@ -177,6 +178,17 @@ final class TipPoolModel {
         }
     }
 
+    /// Changes the sign only. The amounts are not converted.
+    func setCurrency(_ newCurrency: Currency) {
+        guard newCurrency != currency else { return }
+        currency = newCurrency
+        result = nil
+    }
+
+    func money(_ cents: Int) -> String {
+        ResultFormatter.money(cents, currency)
+    }
+
     func message(for error: Error) -> String {
         (error as? TipError)?.message ?? "Something went wrong. Check the tips and hours, then try again."
     }
@@ -187,7 +199,7 @@ final class TipPoolModel {
         guard tipMode == .individual else { return time }
 
         guard let cents = try? InputParser.cents(from: entry.tips) else { return time + " · No tips yet" }
-        return time + " · " + ResultFormatter.money(cents) + " tips"
+        return time + " · " + money(cents) + " tips"
     }
 
     private func workingTime(of entry: EmployeeEntry) -> String {
@@ -254,7 +266,7 @@ final class TipPoolModel {
                 try readEmployee(entry, number: index + 1)
             }
             try checkMissingHours(staff)
-            let distribution = try TipCalculator.distribute(totalCents: cents, among: staff)
+            let distribution = try TipCalculator.distribute(totalCents: cents, among: staff, currency: currency)
 
             if !isConfirmed {
                 questions = try findQuestions(staff, totalCents: cents)

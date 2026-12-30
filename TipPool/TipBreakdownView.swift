@@ -15,12 +15,12 @@ struct TipBreakdownView: View {
                 totalCard
 
                 Text("Employee Payouts")
-                    .font(.title3.bold())
+                    .font(.title3.weight(.heavy))
                     .foregroundStyle(Theme.primaryText)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 8)
 
-                ForEach(result.payouts) { PayoutCard(payout: $0) }
+                ForEach(result.payouts) { PayoutCard(payout: $0, currency: result.currency) }
 
                 buttons
                     .padding(.top, 16)
@@ -30,13 +30,9 @@ struct TipBreakdownView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Tip Breakdown")
         .navigationBarTitleDisplayMode(.inline)
+        .solidTitleBar()
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("Tip Breakdown")
-                    .font(.title2.bold())
-                    .foregroundStyle(Theme.darkGreen)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            ScreenTitle("Tip Breakdown")
         }
         .clearAlert(isPresented: $isAskingToClear, onClear: onStartNew)
     }
@@ -46,8 +42,8 @@ struct TipBreakdownView: View {
             Text("Total Distributed")
                 .font(.headline)
                 .foregroundStyle(Theme.paleText)
-            Text(ResultFormatter.money(result.totalCents))
-                .font(.largeTitle.bold())
+            Text(ResultFormatter.money(result.totalCents, result.currency))
+                .font(.largeTitle.weight(.heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Label("All tips accounted for", systemImage: "checkmark.circle")
@@ -64,7 +60,7 @@ struct TipBreakdownView: View {
                 second: StatItem(
                     icon: "dollarsign.circle",
                     title: "Tips per Hour",
-                    value: ResultFormatter.money(result.centsPerHour)
+                    value: ResultFormatter.money(result.centsPerHour, result.currency)
                 )
             )
         }

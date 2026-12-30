@@ -3,6 +3,7 @@ import SwiftUI
 /// One employee's share, with a bar that shows their part of the total.
 struct PayoutCard: View {
     let payout: Payout
+    let currency: Currency
 
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -29,8 +30,8 @@ struct PayoutCard: View {
                     Spacer(minLength: 0)
                 }
 
-                Text(ResultFormatter.money(payout.cents))
-                    .font(.title2.bold())
+                Text(ResultFormatter.money(payout.cents, currency))
+                    .font(.title2.weight(.heavy))
                     .foregroundStyle(Theme.primaryGreen)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

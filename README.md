@@ -10,6 +10,7 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 - Every penny is paid out: the payouts always add up to the amount entered
 - Checks for invalid amounts and times
 - Share the results as text, or save them on the phone
+- Settings for light or dark mode, currency sign and haptic feedback
 - Works offline and collects no data
 
 ## How the split works
@@ -31,6 +32,7 @@ Example: $100.00 split among three people with equal hours is $33.34, $33.33 and
 | `EmployeeEditor.swift` | The sheet for one employee's name, tips and hours |
 | `TipBreakdownView.swift`, `PayoutCard.swift` | The results screen |
 | `SavedSplitStore.swift`, `HistoryView.swift` | Saved splits |
+| `SettingsView.swift`, `SettingsRow.swift`, `InfoView.swift`, `Preferences.swift` | Settings |
 | `Theme.swift`, `SharedViews.swift` | Colors, buttons and small shared parts |
 | `TipPoolTests/` | Unit tests |
 

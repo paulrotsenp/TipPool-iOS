@@ -20,10 +20,22 @@ struct TipDistribution: Hashable, Codable{
     let totalMinutes: Int
     let centsPerHour: Int
     let payouts: [Payout]
+    let currency: Currency
+}
+extension TipDistribution{
+    // Splits saved before currencies existed were all in US dollars.
+    init(from decoder: Decoder) throws{
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        totalCents = try values.decode(Int.self, forKey: .totalCents)
+        totalMinutes = try values.decode(Int.self, forKey: .totalMinutes)
+        centsPerHour = try values.decode(Int.self, forKey: .centsPerHour)
+        payouts = try values.decode([Payout].self, forKey: .payouts)
+        currency = try values.decodeIfPresent(Currency.self, forKey: .currency) ?? .usd
+    }
 }
 enum TipError: Error, Equatable {
     case missingTips
-    case dollarSign
+    case currencySign(String)
     case invalidNumber
     case invalidTipAmount
     case invalidWorkingTime
@@ -36,12 +48,12 @@ enum TipError: Error, Equatable {
         switch self {
         case .missingTips:
             return "Enter the total tips, or the tips each employee collected."
-        case .dollarSign:
-            return "Leave out the $ sign. Type only the number, like 25.50."
+        case .currencySign(let sign):
+            return "Leave out the \(sign) sign. Type only the number, like 25.50."
         case .invalidNumber:
             return "Type tips using numbers only, like 25.50."
         case .invalidTipAmount:
-            return "Tips can't be more than $1,000,000."
+            return "Tips can't be more than 1,000,000."
         case .invalidWorkingTime:
             return "Hours must be a whole number from 0 to 24, and minutes from 0 to 59."
         case .noWorkingTime:
@@ -59,10 +71,10 @@ enum TipError: Error, Equatable {
 /// Splits a tip pool by time worked. Works in whole cents, so the payouts
 /// always add up to exactly the amount that was entered.
 enum TipCalculator {
-    static let maximumCents = 100_000_000 // $1,000,000
+    static let maximumCents = 100_000_000 // 1,000,000.00
     static let maximumMinutes = 24 * 60 // One day
 
-    static func distribute(totalCents: Int, among employees: [Employee]) throws -> TipDistribution {
+    static func distribute(totalCents: Int, among employees: [Employee], currency: Currency = .usd) throws -> TipDistribution {
         guard (0...maximumCents).contains(totalCents) else { throw TipError.invalidTipAmount }
         try checkWorkingTime(of: employees)
 
@@ -96,7 +108,8 @@ enum TipCalculator {
             totalCents: totalCents,
             totalMinutes: totalMinutes,
             centsPerHour: roundedDivision(totalCents * 60, by: totalMinutes),
-            payouts: payouts
+            payouts: payouts,
+            currency: currency
         )
     }
 

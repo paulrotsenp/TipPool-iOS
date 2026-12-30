@@ -69,3 +69,21 @@ struct StatPair: View {
         Rectangle().fill(.white.opacity(0.3))
     }
 }
+
+/// The bold green title in the bar at the top of a screen.
+struct ScreenTitle: ToolbarContent {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Text(title)
+                .font(.title2.weight(.heavy))
+                .foregroundStyle(Theme.darkGreen)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}

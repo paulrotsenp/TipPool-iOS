@@ -19,14 +19,14 @@ struct HistoryView: View {
                     Text(split.date.formatted(date: .abbreviated, time: .shortened))
                         .font(.headline)
 
-                    Text("Total: \(ResultFormatter.money(split.result.totalCents))")
+                    Text("Total: \(ResultFormatter.money(split.result.totalCents, split.result.currency))")
                         .font(.subheadline.bold())
 
                     ForEach(split.result.payouts) { payout in
                         HStack {
                             Text(payout.employee.name)
                             Spacer()
-                            Text(ResultFormatter.money(payout.cents))
+                            Text(ResultFormatter.money(payout.cents, split.result.currency))
                         }
                         .font(.subheadline)
                     }
