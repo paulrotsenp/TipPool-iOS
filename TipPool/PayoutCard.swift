@@ -1,42 +1,64 @@
 import SwiftUI
 
+/// One employee's share, with a bar that shows their part of the total.
 struct PayoutCard: View {
     let payout: Payout
+    let currency: Currency
+
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(payout.employee.name)
-                        .font(.headline)
-                        .foregroundStyle(Theme.primaryText)
-                    Text(ResultFormatter.time(hours: payout.employee.hours, minutes: payout.employee.minutes) + " worked")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryText)
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+
+        VStack(alignment: .leading, spacing: 12) {
+            layout {
+                HStack(spacing: 14) {
+                    InitialBadge(name: payout.employee.name)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(payout.employee.name)
+                            .font(.headline)
+                            .foregroundStyle(Theme.primaryText)
+                            .lineLimit(2)
+                        Text(details)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryText)
+                    }
+
+                    Spacer(minLength: 0)
                 }
-                Spacer()
-                Text(ResultFormatter.money(payout.cents))
-                    .font(.title2.bold())
+
+                Text(ResultFormatter.money(payout.cents, currency))
+                    .font(.title2.weight(.heavy))
                     .foregroundStyle(Theme.primaryGreen)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .layoutPriority(1)
             }
 
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.lightGreen)
-                    Capsule()
-                        .fill(Theme.primaryGreen)
-                        .frame(width: geometry.size.width * CGFloat(payout.percentHundredths) / 10_000)
-                }
-            }
-            .frame(height: 8)
-            .padding(.top, 8)
-            .accessibilityHidden(true)
-
-            Text(ResultFormatter.percent(payout.percentHundredths) + " of total tips")
-                .font(.caption)
-                .foregroundStyle(Theme.secondaryText)
+            bar
         }
-        .card()
+        .card(padding: 14)
         .accessibilityElement(children: .combine)
+    }
+
+    private var details: String {
+        let time = ResultFormatter.time(hours: payout.employee.hours, minutes: payout.employee.minutes)
+        return "\(time) · \(ResultFormatter.percent(payout.percentHundredths))"
+    }
+
+    private var bar: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.barGreen)
+                Capsule()
+                    .fill(Theme.primaryGreen)
+                    .frame(width: geometry.size.width * CGFloat(payout.percentHundredths) / 10_000)
+            }
+        }
+        .frame(height: 10)
+        .accessibilityHidden(true)
     }
 }

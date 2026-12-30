@@ -9,7 +9,7 @@ import SwiftUI
 
 // Shows every saved split, newest first.
 struct HistoryView: View {
-    let store: SavedSplitStore
+    @Bindable var store: SavedSplitStore
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -19,14 +19,14 @@ struct HistoryView: View {
                     Text(split.date.formatted(date: .abbreviated, time: .shortened))
                         .font(.headline)
 
-                    Text("Total: \(ResultFormatter.money(split.result.totalCents))")
+                    Text("Total: \(ResultFormatter.money(split.result.totalCents, split.result.currency))")
                         .font(.subheadline.bold())
 
                     ForEach(split.result.payouts) { payout in
                         HStack {
                             Text(payout.employee.name)
                             Spacer()
-                            Text(ResultFormatter.money(payout.cents))
+                            Text(ResultFormatter.money(payout.cents, split.result.currency))
                         }
                         .font(.subheadline)
                     }
@@ -44,6 +44,7 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("Saved Splits")
+            .messageAlert($store.errorMessage)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

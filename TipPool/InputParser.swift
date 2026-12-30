@@ -5,7 +5,9 @@ import Foundation
 enum InputParser {
     static func cents(from text: String, decimalSeparator: String = Locale.current.decimalSeparator ?? ".") throws -> Int {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw TipError.missingTips }
-        guard !text.contains("$") else { throw TipError.dollarSign }
+        if let currency = Currency.allCases.first(where: { text.contains($0.symbol) }) {
+            throw TipError.currencySign(currency.symbol)
+        }
         let normalized = asciiDigits(text).replacingOccurrences(of: decimalSeparator, with: ".")
         guard normalized.contains(where: \.isNumber),
               normalized.allSatisfy({ $0.isNumber || $0 == "." }),
@@ -21,6 +23,24 @@ enum InputParser {
         if normalized.isEmpty { return 0 }
         guard let number = Int(normalized) else { throw TipError.invalidWorkingTime }
         return number
+    }
+
+    /// Reads the hours box. For 7.5 it explains how to type 7 hours and 30 minutes.
+    static func hours(from text: String) throws -> Int {
+        let normalized = asciiDigits(text).replacingOccurrences(of: ",", with: ".")
+
+        if normalized.contains("."),
+           normalized.allSatisfy({ $0.isNumber || $0 == "." }),
+           let decimal = Double(normalized), decimal <= 24 {
+            let totalMinutes = Int((decimal * 60).rounded())
+            throw TipError.decimalHours(
+                typed: text.trimmingCharacters(in: .whitespacesAndNewlines),
+                hours: totalMinutes / 60,
+                minutes: totalMinutes % 60
+            )
+        }
+
+        return try wholeNumber(from: text)
     }
 
     /// Keeps the letters of any language, spaces, and the marks real names use,
