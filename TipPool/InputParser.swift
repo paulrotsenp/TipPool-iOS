@@ -23,6 +23,35 @@ enum InputParser {
         return number
     }
 
+    /// Keeps the letters of any language, spaces, and the marks real names use,
+    /// like O'Brien, Anne-Marie and J.R. A name starts with a letter, a mark must
+    /// follow a letter, and spaces can't repeat, so "...." is never a name.
+    static func nameOnly(_ text: String) -> String {
+        var name = ""
+
+        for character in text {
+            let followsLetter = name.last.map(isLetter) ?? false
+            let followsMark = name.last.map(isNameMark) ?? false
+
+            if isLetter(character)
+                || (isNameMark(character) && followsLetter)
+                || (character == " " && (followsLetter || followsMark)) {
+                name.append(character)
+            }
+        }
+
+        return name
+    }
+
+    private static func isNameMark(_ character: Character) -> Bool {
+        "-'’.".contains(character)
+    }
+
+    // Character.isLetter also accepts symbols like 🅰, so check the letter set instead.
+    private static func isLetter(_ character: Character) -> Bool {
+        character.unicodeScalars.first.map(CharacterSet.letters.contains) ?? false
+    }
+
     private static func asciiDigits(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
             .map { character in character.wholeNumberValue.map(String.init) ?? String(character) }

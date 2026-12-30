@@ -15,6 +15,9 @@ struct EmployeeCard: View {
                 .textContentType(.name)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
+                .onChange(of: name) { _, newName in
+                    name = InputParser.nameOnly(newName)
+                }
 
             label("Tips Collected")
                 .padding(.top, 8)
