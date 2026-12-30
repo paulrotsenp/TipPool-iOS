@@ -60,7 +60,7 @@ final class TipPoolTests: XCTestCase {
         let staff = [Employee(name: "Ana", hours: 4, minutes: 40), Employee(name: "Ben", hours: 0, minutes: 5)]
         let result = try TipCalculator.distribute(totalCents: 5_705, among: staff)
         XCTAssertEqual(ResultFormatter.shareMessage(result), """
-        TipPool - Tip Distribution
+        TipSera - Tip Distribution
 
         TOTAL DISTRIBUTED
         $57.05

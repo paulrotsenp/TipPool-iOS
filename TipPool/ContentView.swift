@@ -97,7 +97,7 @@ struct ContentView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("TipPool")
+            Text("TipSera")
                 .font(.largeTitle.bold())
                 .foregroundStyle(Theme.darkGreen)
                 .accessibilityAddTraits(.isHeader)
