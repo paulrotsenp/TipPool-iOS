@@ -1,0 +1,60 @@
+    t =   187.42s Find the "gearshape" Button
+    t =   187.54s Find the "gearshape" Button
+    t =   187.64s Find the "gearshape" Button
+    t =   187.76s Find the "gearshape" Button
+    t =   187.89s Find the "gearshape" Button
+    t =   188.01s Find the "gearshape" Button
+    t =   188.11s Find the "gearshape" Button
+    t =   188.23s Find the "gearshape" Button
+    t =   188.37s Find the "gearshape" Button
+    t =   188.48s Find the "gearshape" Button
+    t =   188.58s Find the "gearshape" Button
+    t =   188.69s Find the "gearshape" Button
+    t =   188.82s Find the "gearshape" Button
+    t =   188.94s Tap "gearshape" Button
+    t =   188.94s     Wait for com.rotsen.tippool to idle
+    t =   188.95s     Find the "gearshape" Button
+    t =   189.03s     Check for interrupting elements affecting "gearshape" Button
+    t =   189.15s     Synthesize event
+    t =   189.50s     Wait for com.rotsen.tippool to idle
+    t =   189.98s Waiting 5.0s for Button (First Match) to exist
+    t =   191.03s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   191.03s         Checking existence of `Button (First Match)`
+    t =   191.32s Find the Button (First Match)
+    t =   191.55s Find the "Saved splits (1)" Button
+    t =   191.76s Find the "Saved splits (1)" Button
+    t =   191.96s Find the "Saved splits (1)" Button
+    t =   192.22s Find the "Saved splits (1)" Button
+    t =   192.40s Find the "Saved splits (1)" Button
+    t =   192.54s Find the "Saved splits (1)" Button
+    t =   192.75s Find the "Saved splits (1)" Button
+    t =   192.93s Find the "Saved splits (1)" Button
+    t =   193.10s Find the "Saved splits (1)" Button
+    t =   193.29s Find the "Saved splits (1)" Button
+    t =   193.53s Find the "Saved splits (1)" Button
+    t =   193.84s Find the "Saved splits (1)" Button
+    t =   194.27s Find the "Saved splits (1)" Button
+    t =   194.53s Tap "Saved splits (1)" Button
+    t =   194.53s     Wait for com.rotsen.tippool to idle
+    t =   194.54s     Find the "Saved splits (1)" Button
+    t =   194.71s     Check for interrupting elements affecting "Saved splits (1)" Button
+    t =   194.83s     Synthesize event
+    t =   195.16s     Wait for com.rotsen.tippool to idle
+    t =   197.15s Tear Down
+Test Case '-[TipPoolUITests.DesignShots testMain]' passed (197.717 seconds).
+Test Suite 'DesignShots' passed at 2026-12-30 05:53:20.171.
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.717 (197.734) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2026-12-30 05:53:20.182.
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.717 (197.745) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 05:53:20.182.
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.717 (197.746) seconds
+2026-12-30 05:55:01.398 xcodebuild[5532:21864] [MT] IDETestOperationsObserverDebug: 380.210 elapsed -- Testing started completed.
+2026-12-30 05:55:01.399 xcodebuild[5532:21864] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 05:55:01.399 xcodebuild[5532:21864] [MT] IDETestOperationsObserverDebug: 380.210 sec, +380.210 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2026.12.30_05-48-40-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

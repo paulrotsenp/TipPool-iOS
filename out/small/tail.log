@@ -1,0 +1,60 @@
+    t =   326.43s     Wait for com.rotsen.tippool to idle
+    t =   327.71s Waiting 5.0s for "System" Button to exist
+    t =   328.71s     Checking `Expect predicate `existsNoRetry == 1` for object "System" Button`
+    t =   328.71s         Checking existence of `"System" Button`
+    t =   328.91s Tap "System" Button
+    t =   328.91s     Wait for com.rotsen.tippool to idle
+    t =   328.91s     Find the "System" Button
+    t =   329.04s     Check for interrupting elements affecting "System" Button
+    t =   329.30s     Synthesize event
+    t =   329.68s     Wait for com.rotsen.tippool to idle
+    t =   332.37s Swipe down Target Application 'com.rotsen.tippool'
+    t =   332.37s     Wait for com.rotsen.tippool to idle
+    t =   332.37s     Find the Target Application 'com.rotsen.tippool'
+    t =   332.46s     Check for interrupting elements affecting "TipSera" Application
+    t =   332.56s     Synthesize event
+    t =   333.05s     Wait for com.rotsen.tippool to idle
+    t =   333.55s Waiting 5.0s for Button (First Match) to exist
+    t =   334.56s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   334.56s         Checking existence of `Button (First Match)`
+    t =   334.66s Find the Button (First Match)
+    t =   334.78s Find the "Saved splits (1)" Button
+    t =   334.88s Find the "Saved splits (1)" Button
+    t =   334.95s Find the "Saved splits (1)" Button
+    t =   335.05s Find the "Saved splits (1)" Button
+    t =   335.15s Find the "Saved splits (1)" Button
+    t =   335.27s Find the "Saved splits (1)" Button
+    t =   335.42s Find the "Saved splits (1)" Button
+    t =   335.60s Find the "Saved splits (1)" Button
+    t =   335.73s Find the "Saved splits (1)" Button
+    t =   335.87s Find the "Saved splits (1)" Button
+    t =   336.00s Find the "Saved splits (1)" Button
+    t =   337.90s Find the "Saved splits (1)" Button
+    t =   338.18s Find the "Saved splits (1)" Button
+    t =   338.60s Tap "Saved splits (1)" Button
+    t =   338.60s     Wait for com.rotsen.tippool to idle
+    t =   338.60s     Find the "Saved splits (1)" Button
+    t =   338.76s     Check for interrupting elements affecting "Saved splits (1)" Button
+    t =   338.88s     Synthesize event
+    t =   339.25s     Wait for com.rotsen.tippool to idle
+    t =   339.95s Waiting 5.0s for "Total: ₱1,000.00" StaticText to exist
+    t =   340.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Total: ₱1,000.00" StaticText`
+    t =   340.97s         Checking existence of `"Total: ₱1,000.00" StaticText`
+    t =   343.21s Tear Down
+Test Case '-[TipPoolUITests.DesignShots testSettings]' passed (343.704 seconds).
+Test Suite 'DesignShots' passed at 2026-12-30 05:51:42.686.
+	 Executed 1 test, with 0 failures (0 unexpected) in 343.704 (343.948) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2026-12-30 05:51:42.687.
+	 Executed 1 test, with 0 failures (0 unexpected) in 343.704 (343.949) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 05:51:42.687.
+	 Executed 1 test, with 0 failures (0 unexpected) in 343.704 (343.956) seconds
+2026-12-30 05:52:46.942 xcodebuild[4536:18969] [MT] IDETestOperationsObserverDebug: 435.264 elapsed -- Testing started completed.
+2026-12-30 05:52:46.944 xcodebuild[4536:18969] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 05:52:46.944 xcodebuild[4536:18969] [MT] IDETestOperationsObserverDebug: 435.265 sec, +435.265 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2026.12.30_05-45-31-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

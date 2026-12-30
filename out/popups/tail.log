@@ -1,0 +1,60 @@
+    t =   219.81s     Check for interrupting elements affecting "gearshape" Button
+    t =   219.86s     Synthesize event
+    t =   220.16s     Wait for com.rotsen.tippool to idle
+    t =   220.75s Waiting 5.0s for Button (First Match) to exist
+    t =   221.77s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   221.77s         Checking existence of `Button (First Match)`
+    t =   221.94s Find the Button (First Match)
+    t =   222.09s Find the "Reset calculator" Button
+    t =   222.21s Find the "Reset calculator" Button
+    t =   222.49s Find the "Reset calculator" Button
+    t =   222.65s Find the "Reset calculator" Button
+    t =   222.77s Find the "Reset calculator" Button
+    t =   223.02s Find the "Reset calculator" Button
+    t =   223.12s Find the "Reset calculator" Button
+    t =   223.25s Find the "Reset calculator" Button
+    t =   223.39s Find the "Reset calculator" Button
+    t =   223.53s Find the "Reset calculator" Button
+    t =   223.74s Find the "Reset calculator" Button
+    t =   223.93s Find the "Reset calculator" Button
+    t =   224.06s Find the "Reset calculator" Button
+    t =   224.16s Tap "Reset calculator" Button
+    t =   224.16s     Wait for com.rotsen.tippool to idle
+    t =   224.16s     Find the "Reset calculator" Button
+    t =   224.27s     Check for interrupting elements affecting "Reset calculator" Button
+    t =   224.36s     Synthesize event
+    t =   224.69s     Wait for com.rotsen.tippool to idle
+    t =   224.79s Waiting 5.0s for "Clear everything?" Alert to exist
+    t =   225.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Clear everything?" Alert`
+    t =   225.82s         Checking existence of `"Clear everything?" Alert`
+    t =   227.15s Checking existence of `"Clear everything?" Alert`
+    t =   227.24s Tap "Clear" Button
+    t =   227.24s     Wait for com.rotsen.tippool to idle
+    t =   227.24s     Find the "Clear" Button
+    t =   227.34s     Check for interrupting elements affecting "Clear" Button
+    t =   227.44s     Synthesize event
+    t =   227.75s     Wait for com.rotsen.tippool to idle
+    t =   228.66s Waiting 5.0s for "Clear everything?" Alert to not exist
+    t =   229.70s     Checking `Expect predicate `existsNoRetry == 0` for object "Clear everything?" Alert`
+    t =   229.70s         Checking existence of `"Clear everything?" Alert`
+    t =   229.77s Waiting 3.0s for "Employee 2" StaticText to exist
+    t =   230.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Employee 2" StaticText`
+    t =   230.84s         Checking existence of `"Employee 2" StaticText`
+    t =   231.01s Tear Down
+Test Case '-[TipPoolUITests.DesignShots testPopups]' passed (231.587 seconds).
+Test Suite 'DesignShots' passed at 2026-12-30 05:27:28.889.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 587.111 (587.148) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2026-12-30 05:27:28.896.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 587.111 (587.156) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 05:27:28.897.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 587.111 (587.163) seconds
+2026-12-30 05:28:24.187 xcodebuild[4851:20729] [MT] IDETestOperationsObserverDebug: 690.940 elapsed -- Testing started completed.
+2026-12-30 05:28:24.189 xcodebuild[4851:20729] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 05:28:24.189 xcodebuild[4851:20729] [MT] IDETestOperationsObserverDebug: 690.940 sec, +690.940 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2026.12.30_05-16-52-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

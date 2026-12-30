@@ -1,0 +1,41 @@
+Test Case '-[TipPoolTests.EmployeeNameTests testKeepsRealNames]' passed (0.012 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testLimitsMarksAndSpaces]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testNameBoxDropsNumbersWhileTyping]' passed (18.655 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' passed (0.006 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 18.674 (18.685) seconds
+Test Case '-[TipPoolTests.SavedSplitStoreTests testDamagedFileIsKeptWhenThereIsNoCopy]' passed (0.017 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testDamagedFileUsesTheSecondCopy]' passed (0.012 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testFailedSaveIsReported]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testSavedSplitsSurviveRestartAndDelete]' passed (0.007 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.041 (0.258) seconds
+Test Case '-[TipPoolTests.TipPoolTests testAsksAboutTheSameNameOnce]' passed (0.003 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforeCountingEmptyTipsAsZero]' passed (0.178 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforePayingNothingForZeroHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforeSplittingZeroTips]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksForBlankHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testChecksOneEmployeeBeforeSaving]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testCurrencyChangesTheSignOnly]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testExplainsDecimalHours]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testExplainsTheDollarSign]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testIndividualTipsAreAddedUpThenSplitByHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testIndividualTipsNeedAtLeastOneAmount]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testKnowsWhenThereIsSomethingToClear]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testLeftoverPenniesAreAllHandedOut]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testModelFlow]' passed (0.022 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testOnePersonCanWorkAtMostOneDay]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testReadsAmounts]' passed (0.046 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testRejectsBadInput]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSavingAnEmployee]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testShareMessage]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testShowsAmountsAndHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSomeoneWithNoHoursGetsNothing]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSplitsByTimeWorked]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSplitsSavedBeforeCurrenciesOpenAsDollars]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testZeroTips]' passed (0.000 seconds).
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.263 (2.911) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 18.977 (21.860) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 18.977 (21.888) seconds
+Test Case '-[TipPoolUITests.DesignShots testMain]' passed (197.717 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.717 (197.734) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.717 (197.745) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 197.717 (197.746) seconds
