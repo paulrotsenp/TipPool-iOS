@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var store = SavedSplitStore()
     @State private var isSaved = false
     @State private var isShowingHistory = false
+    @State private var isAskingToReset = false
     @FocusState private var isTyping: Bool
 
     var body: some View {
@@ -36,9 +37,7 @@ struct ContentView: View {
                     Button("Calculate Tips") {
                         isTyping = false
                         model.calculate()
-                        if model.result != nil {
-                            withAnimation { proxy.scrollTo("results", anchor: .top) }
-                        }
+                        scrollToResults(proxy)
                     }
                     .buttonStyle(.primaryAction)
 
@@ -47,7 +46,7 @@ struct ContentView: View {
 
                     Button("Reset Calculator") {
                         isTyping = false
-                        model.reset()
+                        isAskingToReset = model.hasInput
                     }
                     .buttonStyle(.secondaryAction)
 
@@ -62,6 +61,21 @@ struct ContentView: View {
                 .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
+            .alert(
+                "Is this right?",
+                isPresented: Binding(
+                    get: { !model.questions.isEmpty },
+                    set: { if !$0 { model.dismissQuestions() } }
+                )
+            ) {
+                Button("Go Back", role: .cancel) {}
+                Button("Yes, Continue") {
+                    model.confirmQuestions()
+                    scrollToResults(proxy)
+                }
+            } message: {
+                Text(model.questions.joined(separator: "\n\n"))
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
                 // Keeps scrolled content from showing behind the clock and battery.
                 Color.clear
@@ -84,14 +98,13 @@ struct ContentView: View {
                 Button("Done") { isTyping = false }
             }
         }
-        .alert(
-            model.errorMessage ?? "",
-            isPresented: Binding(
-                get: { model.errorMessage != nil },
-                set: { if !$0 { model.errorMessage = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
+        .messageAlert($model.errorMessage)
+        .messageAlert($store.errorMessage, isActive: !isShowingHistory)
+        .alert("Clear everything?", isPresented: $isAskingToReset) {
+            Button("Cancel", role: .cancel) {}
+            Button("Clear", role: .destructive) { model.reset() }
+        } message: {
+            Text("This clears the tips, names and hours on this screen. Your saved splits stay.")
         }
     }
 
@@ -170,8 +183,7 @@ struct ContentView: View {
 
                 // Save this split to the phone, only once.
                 Button(isSaved ? "Saved ✓" : "Save Split") {
-                    store.add(result: result)
-                    isSaved = true
+                    isSaved = store.add(result: result)
                 }
                 .buttonStyle(.secondaryAction)
                 .disabled(isSaved)
@@ -201,6 +213,12 @@ struct ContentView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .card(padding: 20)
+        }
+    }
+
+    private func scrollToResults(_ proxy: ScrollViewProxy) {
+        if model.result != nil {
+            withAnimation { proxy.scrollTo("results", anchor: .top) }
         }
     }
 
