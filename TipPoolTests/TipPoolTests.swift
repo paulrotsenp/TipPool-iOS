@@ -33,7 +33,9 @@ final class TipPoolTests: XCTestCase {
             XCTAssertThrowsError(try body(), line: line) { XCTAssertEqual($0 as? TipError, expected, line: line) }
         }
         check(.noWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(0)]) }
-        check(.invalidWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(169)]) }
+        check(.tooManyHours(names: ["A"])) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(24, 1)]) }
+        check(.tooManyHours(names: ["A"])) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(Int.max)]) }
+        check(.invalidWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(-1)]) }
         check(.invalidWorkingTime) { _ = try TipCalculator.distribute(totalCents: 1, among: [worker(1, 60)]) }
         check(.invalidTipAmount) { _ = try InputParser.cents(from: "1000000.01", decimalSeparator: ".") }
         for text in [".", "abc", "1.2.3", "-5", "1e3", "nan"] {
@@ -121,12 +123,29 @@ final class TipPoolTests: XCTestCase {
         XCTAssertEqual(model.result?.payouts.map(\.cents), [66_000, 44_000])
     }
 
-    func testEmptyEmployeeTipsCountAsZero() {
+    private func fill(_ model: TipPoolModel, _ index: Int, name: String = "", tips: String = "", hours: String = "", minutes: String = "") {
+        let id = model.employees[index].id
+        model.setField(\.name, of: id, to: name)
+        model.setField(\.tips, of: id, to: tips)
+        model.setField(\.hours, of: id, to: hours)
+        model.setField(\.minutes, of: id, to: minutes)
+    }
+
+    func testAsksBeforeCountingEmptyTipsAsZero() {
         let model = TipPoolModel()
-        model.setField(\.tips, of: model.employees[0].id, to: "650")
-        model.setField(\.hours, of: model.employees[0].id, to: "1")
-        model.setField(\.hours, of: model.employees[1].id, to: "1")
+        fill(model, 0, name: "Ana", tips: "650", hours: "1")
+        fill(model, 1, name: "Ben", hours: "1")
         model.calculate()
+        XCTAssertNil(model.result)
+        XCTAssertEqual(model.questions, ["Ben has no tips typed in, so they count as $0.00."])
+
+        // Going back calculates nothing.
+        model.dismissQuestions()
+        XCTAssertNil(model.result)
+
+        model.calculate()
+        model.confirmQuestions()
+        XCTAssertTrue(model.questions.isEmpty)
         XCTAssertEqual(model.result?.payouts.map(\.cents), [32_500, 32_500])
 
         // Changing an employee's tips clears the old results.
@@ -137,50 +156,106 @@ final class TipPoolTests: XCTestCase {
         XCTAssertEqual(model.errorMessage, "Type tips using numbers only, like 25.50.")
     }
 
-    func testAsksForHoursWhenAnEmployeeHasTips() {
+    func testAsksForBlankHours() {
         let model = TipPoolModel()
-        model.setField(\.tips, of: model.employees[0].id, to: "60")
-        model.setField(\.hours, of: model.employees[0].id, to: "4")
-        model.setField(\.tips, of: model.employees[1].id, to: "40")
-
-        // Empty hours and a typed zero are both missing hours.
-        for hours in ["", "0"] {
-            model.errorMessage = nil
-            model.setField(\.hours, of: model.employees[1].id, to: hours)
-            model.calculate()
-            XCTAssertNil(model.result)
-            XCTAssertEqual(
-                model.errorMessage,
-                "Hours of work are missing for Employee 2. Everyone with tips needs their hours."
-            )
-        }
+        model.setTotalTips("300")
+        fill(model, 0, name: "Ana", hours: "5")
+        model.calculate()
+        XCTAssertNil(model.result)
+        XCTAssertTrue(model.questions.isEmpty)
+        XCTAssertEqual(
+            model.errorMessage,
+            "Enter the hours of work for Employee 2. If someone didn't work, type 0 or remove them."
+        )
 
         // Minutes alone are enough.
         model.errorMessage = nil
-        model.setField(\.minutes, of: model.employees[1].id, to: "30")
+        fill(model, 1, minutes: "30")
         model.calculate()
         XCTAssertNil(model.errorMessage)
-        XCTAssertEqual(model.result?.totalCents, 10_000)
+        XCTAssertEqual(model.result?.totalCents, 30_000)
     }
 
-    func testNamesEveryoneWithMissingHours() {
+    func testAsksBeforePayingNothingForZeroHours() {
         let model = TipPoolModel()
-        model.setField(\.name, of: model.employees[0].id, to: "Ana")
-        model.setField(\.tips, of: model.employees[0].id, to: "60")
-        model.setField(\.tips, of: model.employees[1].id, to: "40")
+        fill(model, 0, name: "Ana", tips: "60", hours: "4")
+        fill(model, 1, name: "Ben", tips: "40", hours: "0")
         model.calculate()
-        XCTAssertEqual(
-            model.errorMessage,
-            "Hours of work are missing for Ana, Employee 2. Everyone with tips needs their hours."
-        )
+        XCTAssertNil(model.result)
+        XCTAssertEqual(model.questions, ["Ben worked 0 hours but collected $40.00. They will get $0.00."])
+
+        model.confirmQuestions()
+        XCTAssertEqual(model.result?.payouts.map(\.cents), [10_000, 0])
+
+        // Asks again after a change.
+        fill(model, 1, name: "Ben", tips: "0", hours: "0")
+        model.calculate()
+        XCTAssertNil(model.result)
+        XCTAssertEqual(model.questions, ["Ben worked 0 hours. They will get $0.00.", "Ben collected $0.00 in tips."])
+
+        // Nobody worked, so there is nothing to split.
+        fill(model, 0, name: "Ana", tips: "60", hours: "0")
+        model.calculate()
+        XCTAssertTrue(model.questions.isEmpty)
+        XCTAssertEqual(model.errorMessage, TipError.noWorkingTime.message)
     }
 
-    func testNoTipsAndNoHoursIsAllowed() {
+    func testAsksBeforeSplittingZeroTips() {
         let model = TipPoolModel()
-        model.setField(\.tips, of: model.employees[0].id, to: "60")
-        model.setField(\.hours, of: model.employees[0].id, to: "4")
+        model.setTotalTips("0")
+        fill(model, 0, hours: "4")
+        fill(model, 1, hours: "4")
         model.calculate()
-        XCTAssertEqual(model.result?.payouts.map(\.cents), [6_000, 0])
+        XCTAssertNil(model.result)
+        XCTAssertEqual(model.questions, ["The total tips are $0.00, so everyone gets $0.00."])
+    }
+
+    func testAsksAboutTheSameNameOnce() {
+        let model = TipPoolModel()
+        model.addEmployee()
+        model.setTotalTips("90")
+        for (index, name) in ["Ana", "ana ", "Ana"].enumerated() {
+            fill(model, index, name: name, hours: "1")
+        }
+        model.calculate()
+        XCTAssertEqual(model.questions.count, 1)
+        model.confirmQuestions()
+        XCTAssertEqual(model.result?.payouts.map(\.cents), [3_000, 3_000, 3_000])
+    }
+
+    func testOnePersonCanWorkAtMostOneDay() {
+        let model = TipPoolModel()
+        model.setTotalTips("300")
+        fill(model, 0, name: "Ana", hours: "80")
+        fill(model, 1, name: "Ben", hours: "24")
+        model.calculate()
+        XCTAssertNil(model.result)
+        XCTAssertEqual(model.errorMessage, "Check the hours for Ana. One person can't work more than 24 hours in a day.")
+
+        model.errorMessage = nil
+        fill(model, 0, name: "Ana", hours: "24", minutes: "0")
+        model.calculate()
+        XCTAssertNil(model.errorMessage)
+        XCTAssertEqual(model.result?.payouts.map(\.cents), [15_000, 15_000])
+    }
+
+    func testExplainsDecimalHours() {
+        XCTAssertThrowsError(try InputParser.hours(from: "7.5")) {
+            XCTAssertEqual(($0 as? TipError)?.message, "Type 7.5 hours as 7 hours and 30 minutes.")
+        }
+        XCTAssertThrowsError(try InputParser.hours(from: ".")) {
+            XCTAssertEqual($0 as? TipError, .invalidWorkingTime)
+        }
+        XCTAssertEqual(try InputParser.hours(from: " 7 "), 7)
+    }
+
+    func testKnowsWhenThereIsSomethingToClear() {
+        let model = TipPoolModel()
+        XCTAssertFalse(model.hasInput)
+        fill(model, 1, minutes: "5")
+        XCTAssertTrue(model.hasInput)
+        model.reset()
+        XCTAssertFalse(model.hasInput)
     }
 
     func testExplainsTheDollarSign() {
