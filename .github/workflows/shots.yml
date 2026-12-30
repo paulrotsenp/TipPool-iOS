@@ -1,0 +1,61 @@
+name: Design check
+on:
+  push:
+    branches: [design-check-temp]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: normal, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolTests -only-testing:TipPoolUITests/DesignShots/testMain"}
+          - {name: settings, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests/DesignShots/testSettings"}
+          - {name: popups, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests/DesignShots/testPopups -only-testing:TipPoolUITests/DesignShots/testIndividual"}
+          - {name: small, device: "SE", tests: "-only-testing:TipPoolUITests/DesignShots/testSettings"}
+          - {name: largetext, device: "SE", tests: "-only-testing:TipPoolUITests/DesignShots/testLargeText"}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run
+        run: |
+          set +e
+          n="${{ matrix.name }}"; d="${{ matrix.device }}"
+          mkdir -p out/$n
+          xcrun simctl list devices available > out/$n/devices.txt
+          if [ "$d" = SE ]; then
+            id=$(xcrun simctl create SE "iPhone SE (3rd generation)" 2>>out/$n/devices.txt)
+            [ -z "$id" ] && d="iPhone 17e"
+          fi
+          [ -z "$id" ] && id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;r=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(r) for x in r[k] if x['name']==sys.argv[1]][-1])" "$d")
+          xcrun simctl boot "$id" &
+          xcodebuild build-for-testing -project TipPool.xcodeproj -scheme TipPool -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGN_IDENTITY=- > build.log 2>&1
+          echo "build $?" > out/$n/status.txt
+          grep -E 'error:|warning:' build.log | sort -u > out/$n/issues.txt
+          xcrun simctl bootstatus "$id" >/dev/null
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
+          TEST_RUNNER_SHOTS="$PWD/out/$n" xcodebuild test-without-building -project TipPool.xcodeproj -scheme TipPool -destination "id=$id" -derivedDataPath dd -parallel-testing-enabled NO ${{ matrix.tests }} > test.log 2>&1
+          echo "test $?" >> out/$n/status.txt
+          grep -E 'error:|Test Case.*(passed|failed)|Executed' test.log | grep -v hapi | cut -c1-300 > out/$n/tests.txt
+          tail -n 60 test.log > out/$n/tail.log
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.name }}", path: out}
+  save:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: out, merge-multiple: true}
+      - run: |
+          git config user.name Rotsen
+          git config user.email 328062969+paulrotsenp@users.noreply.github.com
+          git add -f out
+          git commit -qm "Design check pictures"
+          git push -f origin HEAD:design-check-temp
