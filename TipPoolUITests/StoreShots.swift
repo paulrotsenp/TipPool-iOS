@@ -38,6 +38,20 @@ final class StoreShots: XCTestCase {
         XCTAssertTrue(alert.waitForNonExistence(timeout: 5), title)
     }
 
+    func testNameBox() {
+        continueAfterFailure = true
+        app.launch()
+        let box = app.textFields.matching(NSPredicate(format: "label == %@", "Employee Name")).element(boundBy: 0)
+        box.tap()
+        for (typed, shown) in [("7", "Enter employee name"), ("..", "Enter employee name"), ("J4o@s", "Jos"), ("99!", "Jos"), (" R..", "Jos R.")] {
+            box.typeText(typed)
+            sleep(1)
+            print("NAMEBOX typed \(typed) shows \(String(describing: box.value))")
+            XCTAssertEqual(box.value as? String, shown)
+        }
+        shot("name")
+    }
+
     func testPrompts() {
         continueAfterFailure = true
         app.launch()

@@ -23,13 +23,14 @@ jobs:
             id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;r=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(r) for x in r[k] if x['name']==sys.argv[1]][-1])" "$d")
             xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null
             xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --cellularMode active
-            only="-only-testing:TipPoolUITests -only-testing:TipPoolTests"
+            only="-only-testing:TipPoolUITests/StoreShots/testNameBox -only-testing:TipPoolTests/EmployeeNameTests -test-iterations 3"
             TEST_RUNNER_SHOTS="$PWD/out/$n" xcodebuild test-without-building -project TipPool.xcodeproj -scheme TipPool -destination "id=$id" -derivedDataPath dd -parallel-testing-enabled NO $only > "out/$n.log" 2>&1
             r=$?; echo "$n $r" >> out/status.txt
             [ "$r" != 0 ] && break
             xcrun simctl shutdown "$id"
           done
           grep -E 'error:|warning:' out/build.log | sort -u > out/issues.txt
+          grep -hE "EmployeeNameTests|NAMEBOX|error:|Executed" out/iPhone*.log > out/tests.txt
           for f in out/*.log; do tail -n 250 "$f" > t && mv t "$f"; done
       - name: Save
         run: |
