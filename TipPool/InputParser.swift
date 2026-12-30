@@ -4,6 +4,8 @@ import Foundation
 /// digits of the phone's region, because the iPhone keypad types those.
 enum InputParser {
     static func cents(from text: String, decimalSeparator: String = Locale.current.decimalSeparator ?? ".") throws -> Int {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw TipError.missingTips }
+        guard !text.contains("$") else { throw TipError.dollarSign }
         let normalized = asciiDigits(text).replacingOccurrences(of: decimalSeparator, with: ".")
         guard normalized.contains(where: \.isNumber),
               normalized.allSatisfy({ $0.isNumber || $0 == "." }),
@@ -17,7 +19,7 @@ enum InputParser {
     static func wholeNumber(from text: String) throws -> Int {
         let normalized = asciiDigits(text)
         if normalized.isEmpty { return 0 }
-        guard let number = Int(normalized) else { throw TipError.invalidNumber }
+        guard let number = Int(normalized) else { throw TipError.invalidWorkingTime }
         return number
     }
 

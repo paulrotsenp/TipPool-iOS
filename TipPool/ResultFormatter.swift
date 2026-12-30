@@ -22,7 +22,7 @@ enum ResultFormatter {
             let worked = time(hours: payout.employee.hours, minutes: payout.employee.minutes)
             return "\n\(payout.employee.name): \(money(payout.cents)) (\(worked))"
         }
-        return "TipPool - Tip Distribution\n\n" + summary(result) + "\n\nEmployee Payouts\n" + lines.joined()
+        return "TipSera - Tip Distribution\n\n" + summary(result) + "\n\nEmployee Payouts\n" + lines.joined()
     }
 
     private static func hundredths(_ value: Int) -> String {
