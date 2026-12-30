@@ -56,10 +56,18 @@ struct ContentView: View {
                         isShowingHistory = true
                     }
                     .buttonStyle(.secondaryAction)
+
+                    links
                 }
                 .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Keeps scrolled content from showing behind the clock and battery.
+                Color.clear
+                    .frame(height: 0)
+                    .background(Theme.background)
+            }
         }
         .background(Theme.background.ignoresSafeArea())
         .sheet(isPresented: $isShowingHistory) {
@@ -99,6 +107,16 @@ struct ContentView: View {
         }
     }
 
+    private var links: some View {
+        HStack(spacing: 24) {
+            Link("Privacy Policy", destination: AppLinks.privacyPolicy)
+            Link("Support", destination: AppLinks.support)
+        }
+        .font(.subheadline)
+        .tint(Theme.primaryGreen)
+        .frame(maxWidth: .infinity, minHeight: 44)
+    }
+
     private var tipsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("TOTAL POOLED TIPS")
@@ -122,6 +140,7 @@ struct ContentView: View {
                 .font(.title.bold())
                 .keyboardType(.decimalPad)
                 .focused($isTyping)
+                .accessibilityLabel("Total pooled tips")
                 .inputBox(padding: 16)
                 Text("Or enter each employee's tips below")
                     .font(.subheadline)
