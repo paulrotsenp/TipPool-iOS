@@ -1,6 +1,6 @@
 import Foundation
 
-struct Employee: Equatable, Codable{
+struct Employee: Hashable, Codable{
     let name : String
     let hours: Int
     let minutes: Int
@@ -9,13 +9,13 @@ struct Employee: Equatable, Codable{
         hours * 60 + minutes
     }
 }
-struct Payout: Equatable, Identifiable, Codable{
+struct Payout: Hashable, Identifiable, Codable{
     let id: Int
     let employee: Employee
     let cents: Int //Share of the total hundredths of a percent (3544 means 35.44%)
     let percentHundredths: Int
 }
-struct TipDistribution: Equatable, Codable{
+struct TipDistribution: Hashable, Codable{
     let totalCents: Int
     let totalMinutes: Int
     let centsPerHour: Int
@@ -28,6 +28,8 @@ enum TipError: Error, Equatable {
     case invalidTipAmount
     case invalidWorkingTime
     case noWorkingTime
+    case tooManyHours(names: [String])
+    case decimalHours(typed: String, hours: Int, minutes: Int)
     case missingHours(names: [String])
 
     var message: String {
@@ -41,11 +43,15 @@ enum TipError: Error, Equatable {
         case .invalidTipAmount:
             return "Tips can't be more than $1,000,000."
         case .invalidWorkingTime:
-            return "Hours must be a whole number from 0 to 168, and minutes from 0 to 59."
+            return "Hours must be a whole number from 0 to 24, and minutes from 0 to 59."
         case .noWorkingTime:
             return "Enter the hours of work for at least one employee."
+        case .tooManyHours(let names):
+            return "Check the hours for \(names.joined(separator: ", ")). One person can't work more than 24 hours in a day."
+        case .decimalHours(let typed, let hours, let minutes):
+            return "Type \(typed) hours as \(hours) hours and \(minutes) minutes."
         case .missingHours(let names):
-            return "Hours of work are missing for \(names.joined(separator: ", ")). Everyone with tips needs their hours."
+            return "Enter the hours of work for \(names.joined(separator: ", ")). If someone didn't work, type 0 or remove them."
         }
     }
 }
@@ -54,12 +60,12 @@ enum TipError: Error, Equatable {
 /// always add up to exactly the amount that was entered.
 enum TipCalculator {
     static let maximumCents = 100_000_000 // $1,000,000
+    static let maximumMinutes = 24 * 60 // One day
 
     static func distribute(totalCents: Int, among employees: [Employee]) throws -> TipDistribution {
         guard (0...maximumCents).contains(totalCents) else { throw TipError.invalidTipAmount }
-        guard employees.allSatisfy({ (0...168).contains($0.hours) && (0..<60).contains($0.minutes) }) else {
-            throw TipError.invalidWorkingTime
-        }
+        try checkWorkingTime(of: employees)
+
         let totalMinutes = employees.reduce(0) { $0 + $1.totalMinutes }
         guard totalMinutes > 0 else { throw TipError.noWorkingTime }
 
@@ -92,6 +98,16 @@ enum TipCalculator {
             centsPerHour: roundedDivision(totalCents * 60, by: totalMinutes),
             payouts: payouts
         )
+    }
+
+    /// Nobody can work less than nothing or more than one day.
+    static func checkWorkingTime(of employees: [Employee]) throws {
+        guard employees.allSatisfy({ $0.hours >= 0 && (0..<60).contains($0.minutes) }) else {
+            throw TipError.invalidWorkingTime
+        }
+
+        let overLimit = employees.filter { $0.hours > 24 || $0.totalMinutes > maximumMinutes }
+        guard overLimit.isEmpty else { throw TipError.tooManyHours(names: overLimit.map(\.name)) }
     }
 
     private static func roundedDivision(_ value: Int, by divisor: Int) -> Int {

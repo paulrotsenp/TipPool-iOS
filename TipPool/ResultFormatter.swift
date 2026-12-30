@@ -1,11 +1,20 @@
 import Foundation
 
 enum ResultFormatter {
-    static func money(_ cents: Int) -> String { "$" + hundredths(cents) }
+    static func money(_ cents: Int) -> String {
+        let dollars = (cents / 100).formatted(.number.locale(Locale(identifier: "en_US")))
+        return "$" + dollars + "." + twoDigits(cents % 100)
+    }
 
-    static func percent(_ value: Int) -> String { hundredths(value) + "%" }
+    static func percent(_ value: Int) -> String { "\(value / 100).\(twoDigits(value % 100))%" }
 
-    static func time(hours: Int, minutes: Int) -> String { "\(hours)h \(minutes)m" }
+    static func time(hours: Int, minutes: Int) -> String { "\(hours)h \(twoDigits(minutes))m" }
+
+    /// Total time as decimal hours, like 19.0 hrs.
+    static func decimalHours(_ totalMinutes: Int) -> String {
+        let tenths = (totalMinutes + 3) / 6
+        return "\(tenths / 10).\(tenths % 10) hrs"
+    }
 
     static func summary(_ result: TipDistribution) -> String {
         """
@@ -25,8 +34,7 @@ enum ResultFormatter {
         return "TipSera - Tip Distribution\n\n" + summary(result) + "\n\nEmployee Payouts\n" + lines.joined()
     }
 
-    private static func hundredths(_ value: Int) -> String {
-        let fraction = value % 100
-        return "\(value / 100).\(fraction < 10 ? "0" : "")\(fraction)"
+    private static func twoDigits(_ value: Int) -> String {
+        value < 10 ? "0\(value)" : "\(value)"
     }
 }

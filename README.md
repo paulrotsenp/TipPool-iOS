@@ -5,11 +5,11 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 ## Features
 
 - Add and remove employees, with hours and minutes for each
-- Enter one total, or each person's tips and let the app add them up
+- Switch between one pooled total and each person's own tips, which the app adds up
 - See each person's payout and percentage of the pool
 - Every penny is paid out: the payouts always add up to the amount entered
 - Checks for invalid amounts and times
-- Share the results as text
+- Share the results as text, or save them on the phone
 - Works offline and collects no data
 
 ## How the split works
@@ -26,7 +26,12 @@ Example: $100.00 split among three people with equal hours is $33.34, $33.33 and
 | `InputParser.swift` | Reads typed amounts and times |
 | `ResultFormatter.swift` | Text for the results and the share message |
 | `TipPoolModel.swift` | Screen state |
-| `ContentView.swift`, `EmployeeCard.swift`, `PayoutCard.swift`, `Theme.swift` | The screens |
+| `ContentView.swift` | The main screen |
+| `TotalTipsCard.swift`, `TipModePicker.swift`, `EmployeeRow.swift` | The parts of the main screen |
+| `EmployeeEditor.swift` | The sheet for one employee's name, tips and hours |
+| `TipBreakdownView.swift`, `PayoutCard.swift` | The results screen |
+| `SavedSplitStore.swift`, `HistoryView.swift` | Saved splits |
+| `Theme.swift`, `SharedViews.swift` | Colors, buttons and small shared parts |
 | `TipPoolTests/` | Unit tests |
 
 Built with Swift, SwiftUI, Observation and XCTest. No third-party libraries.

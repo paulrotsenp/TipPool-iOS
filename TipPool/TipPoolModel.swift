@@ -7,24 +7,66 @@ struct EmployeeEntry: Identifiable, Equatable {
     var tips = ""
     var hours = ""
     var minutes = ""
+
+    var hasInput: Bool {
+        [name, tips, hours, minutes].contains { !isBlank($0) }
+    }
+}
+
+private func isBlank(_ text: String) -> Bool {
+    text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+}
+
+/// Where the total comes from: one typed amount, or each employee's tips added up.
+enum TipMode {
+    case pooled
+    case individual
 }
 
 /// Everything the screen shows. Any edit clears the old results, so payouts
 /// on screen always match the numbers above them.
 @Observable
 final class TipPoolModel {
+    private(set) var tipMode = TipMode.pooled
     private(set) var totalTips = ""
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
     private(set) var result: TipDistribution?
     var errorMessage: String?
 
-    /// True when at least one employee has tips typed in.
-    var hasEmployeeTips: Bool {
-        employees.contains { !isBlank($0.tips) }
+    /// What to check before the split is calculated. Empty when there is nothing to ask.
+    private(set) var questions: [String] = []
+
+    /// The amount to split, in cents. Only the chosen mode counts.
+    func totalCents() throws -> Int {
+        switch tipMode {
+        case .pooled:
+            return try InputParser.cents(from: totalTips)
+        case .individual:
+            return try addEmployeeTips()
+        }
     }
 
-    /// The employees' tips added together, in cents. An empty box counts as zero.
-    func addEmployeeTips() throws -> Int {
+    /// Everyone's working time added together. A blank box counts as zero here.
+    func totalMinutes() throws -> Int {
+        var totalMinutes = 0
+
+        for index in employees.indices {
+            totalMinutes += try readEmployee(employees[index], number: index + 1).totalMinutes
+        }
+
+        return totalMinutes
+    }
+
+    /// True when Reset would clear something.
+    var hasInput: Bool {
+        !isBlank(totalTips) || employees.contains(where: \.hasInput)
+    }
+
+    /// The employees' tips added together, in cents. An empty box counts as zero,
+    /// but at least one employee needs tips.
+    private func addEmployeeTips() throws -> Int {
+        guard employees.contains(where: { !isBlank($0.tips) }) else { throw TipError.missingTips }
+
         var totalCents = 0
 
         for employee in employees {
@@ -36,18 +78,13 @@ final class TipPoolModel {
         return totalCents
     }
 
-    /// Stops the split when someone has tips but no working time,
-    /// because that person would get nothing.
+    /// Stops the split when someone's working time is blank. A typed 0 is an answer, a blank is not.
     private func checkMissingHours(_ staff: [Employee]) throws {
         var names: [String] = []
 
         for (entry, employee) in zip(employees, staff) {
-            if !isBlank(entry.tips) {
-                let tips = try InputParser.cents(from: entry.tips)
-
-                if tips > 0 && employee.hours == 0 && employee.minutes == 0 {
-                    names.append(employee.name)
-                }
+            if isBlank(entry.hours) && isBlank(entry.minutes) {
+                names.append(employee.name)
             }
         }
 
@@ -56,8 +93,49 @@ final class TipPoolModel {
         }
     }
 
-    private func isBlank(_ text: String) -> Bool {
-        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    /// Things that are allowed but could be a mistake, one sentence each.
+    private func findQuestions(_ staff: [Employee], totalCents: Int) throws -> [String] {
+        var questions: [String] = []
+
+        if tipMode == .pooled && totalCents == 0 {
+            questions.append("The total tips are $0.00, so everyone gets $0.00.")
+        }
+
+        for (entry, employee) in zip(employees, staff) {
+            // Tips typed for one person only count in Individual Tips.
+            let isCounted = tipMode == .individual && !isBlank(entry.tips)
+            let tips = isCounted ? try InputParser.cents(from: entry.tips) : 0
+
+            if employee.totalMinutes == 0 {
+                let collected = tips > 0 ? " but collected \(ResultFormatter.money(tips))" : ""
+                questions.append("\(employee.name) worked 0 hours\(collected). They will get $0.00.")
+            }
+
+            if tipMode == .individual && tips == 0 {
+                questions.append(isBlank(entry.tips)
+                    ? "\(employee.name) has no tips typed in, so they count as $0.00."
+                    : "\(employee.name) collected $0.00 in tips.")
+            }
+        }
+
+        return questions + findSameNames(staff)
+    }
+
+    private func findSameNames(_ staff: [Employee]) -> [String] {
+        var questions: [String] = []
+        var counts: [String: Int] = [:]
+
+        for employee in staff {
+            let name = employee.name.lowercased()
+            counts[name, default: 0] += 1
+
+            // Ask once for each repeated name.
+            if counts[name] == 2 {
+                questions.append("More than one person is named \(employee.name). Add a last name to tell them apart.")
+            }
+        }
+
+        return questions
     }
 
     func setTotalTips(_ text: String) {
@@ -66,21 +144,82 @@ final class TipPoolModel {
         result = nil
     }
 
-    func setField(_ field: WritableKeyPath<EmployeeEntry, String>, of id: UUID, to text: String) {
-        guard let index = employees.firstIndex(where: { $0.id == id }),
-              employees[index][keyPath: field] != text
-        else { return }
-        employees[index][keyPath: field] = text
+    /// Switching keeps everything typed in the other mode.
+    func setTipMode(_ mode: TipMode) {
+        guard mode != tipMode else { return }
+        tipMode = mode
         result = nil
     }
 
-    func field(_ field: KeyPath<EmployeeEntry, String>, of id: UUID) -> String {
-        employees.first { $0.id == id }?[keyPath: field] ?? ""
+    /// Checks what was typed for one employee, so a mistake is explained right away.
+    /// Blank boxes are fine here, because they can be filled in later.
+    func check(_ entry: EmployeeEntry) throws {
+        if tipMode == .individual && !isBlank(entry.tips) {
+            _ = try InputParser.cents(from: entry.tips)
+        }
+
+        let employee = try readEmployee(entry, number: number(of: entry))
+        try TipCalculator.checkWorkingTime(of: [employee])
     }
 
-    func addEmployee() {
-        employees.append(EmployeeEntry())
-        result = nil
+    /// Updates the employee, or adds them if they are new.
+    func save(_ entry: EmployeeEntry) {
+        guard let index = employees.firstIndex(where: { $0.id == entry.id }) else {
+            employees.append(entry)
+            result = nil
+            return
+        }
+
+        // Saving without a change keeps the results.
+        if employees[index] != entry {
+            employees[index] = entry
+            result = nil
+        }
+    }
+
+    func message(for error: Error) -> String {
+        (error as? TipError)?.message ?? "Something went wrong. Check the tips and hours, then try again."
+    }
+
+    /// The line under the name: the working time, and the tips in Individual Tips.
+    func details(of entry: EmployeeEntry) -> String {
+        let time = workingTime(of: entry)
+        guard tipMode == .individual else { return time }
+
+        guard let cents = try? InputParser.cents(from: entry.tips) else { return time + " · No tips yet" }
+        return time + " · " + ResultFormatter.money(cents) + " tips"
+    }
+
+    private func workingTime(of entry: EmployeeEntry) -> String {
+        if isBlank(entry.hours) && isBlank(entry.minutes) {
+            return "No hours yet"
+        }
+
+        guard let employee = try? readEmployee(entry, number: 1) else { return "Check the hours" }
+        return ResultFormatter.time(hours: employee.hours, minutes: employee.minutes)
+    }
+
+    /// The typed name, or "Employee 2" while the name is blank.
+    func displayName(of entry: EmployeeEntry) -> String {
+        displayName(of: entry, number: number(of: entry))
+    }
+
+    private func displayName(of entry: EmployeeEntry, number: Int) -> String {
+        let name = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? "Employee \(number)" : name
+    }
+
+    /// The place in the list, starting at 1. A new employee gets the next number.
+    private func number(of entry: EmployeeEntry) -> Int {
+        (employees.firstIndex { $0.id == entry.id } ?? employees.count) + 1
+    }
+
+    private func readEmployee(_ entry: EmployeeEntry, number: Int) throws -> Employee {
+        Employee(
+            name: displayName(of: entry, number: number),
+            hours: try InputParser.hours(from: entry.hours),
+            minutes: try InputParser.wholeNumber(from: entry.minutes)
+        )
     }
 
     func removeEmployee(_ id: UUID) {
@@ -93,31 +232,47 @@ final class TipPoolModel {
     }
 
     func calculate() {
-        result = nil
-        do {
-            // Use the employees' tips if there are any, otherwise the typed total.
-            let cents = hasEmployeeTips
-                ? try addEmployeeTips()
-                : try InputParser.cents(from: totalTips)
+        calculate(isConfirmed: false)
+    }
 
+    /// The user checked the questions and wants to continue.
+    func confirmQuestions() {
+        calculate(isConfirmed: true)
+    }
+
+    func dismissQuestions() {
+        questions = []
+    }
+
+    private func calculate(isConfirmed: Bool) {
+        result = nil
+        questions = []
+
+        do {
+            let cents = try totalCents()
             let staff = try employees.enumerated().map { index, entry in
-                let name = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                return Employee(
-                    name: name.isEmpty ? "Employee \(index + 1)" : name,
-                    hours: try InputParser.wholeNumber(from: entry.hours),
-                    minutes: try InputParser.wholeNumber(from: entry.minutes)
-                )
+                try readEmployee(entry, number: index + 1)
             }
             try checkMissingHours(staff)
-            result = try TipCalculator.distribute(totalCents: cents, among: staff)
+            let distribution = try TipCalculator.distribute(totalCents: cents, among: staff)
+
+            if !isConfirmed {
+                questions = try findQuestions(staff, totalCents: cents)
+            }
+
+            if questions.isEmpty {
+                result = distribution
+            }
         } catch {
-            errorMessage = (error as? TipError)?.message ?? "Something went wrong. Check the tips and hours, then try again."
+            errorMessage = message(for: error)
         }
     }
 
+    /// Clears what was typed. The chosen mode stays.
     func reset() {
         totalTips = ""
         employees = [EmployeeEntry(), EmployeeEntry()]
         result = nil
+        questions = []
     }
 }

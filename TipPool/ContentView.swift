@@ -1,63 +1,29 @@
 import SwiftUI
 
+/// The main screen: the total, the employees and the Calculate button.
 struct ContentView: View {
     @State private var model = TipPoolModel()
     @State private var store = SavedSplitStore()
-    @State private var isSaved = false
+    @State private var editedEmployee: EmployeeEntry?
+    @State private var employeeToRemove: EmployeeEntry?
+    @State private var shownResult: TipDistribution?
+    @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
+    @State private var isAskingToClear = false
     @FocusState private var isTyping: Bool
 
     var body: some View {
-        ScrollViewReader { proxy in
+        NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14) {
                     header
-                    tipsCard
-
-                    Text("Employees")
-                        .font(.title2.bold())
-                        .foregroundStyle(Theme.primaryText)
-                        .padding(.top, 8)
-
-                    ForEach(model.employees) { employee in
-                        EmployeeCard(
-                            name: binding(\.name, of: employee.id),
-                            tips: binding(\.tips, of: employee.id),
-                            hours: binding(\.hours, of: employee.id),
-                            minutes: binding(\.minutes, of: employee.id),
-                            isTyping: $isTyping,
-                            onRemove: { model.removeEmployee(employee.id) }
-                        )
-                    }
-
-                    Button("+ Add Employee") { model.addEmployee() }
-                        .buttonStyle(.secondaryAction)
-
-                    Button("Calculate Tips") {
+                    TotalTipsCard(model: model, isTyping: $isTyping)
+                    TipModePicker(selected: model.tipMode) { mode in
                         isTyping = false
-                        model.calculate()
-                        if model.result != nil {
-                            withAnimation { proxy.scrollTo("results", anchor: .top) }
-                        }
+                        model.setTipMode(mode)
                     }
-                    .buttonStyle(.primaryAction)
-
-                    results
-                        .id("results")
-
-                    Button("Reset Calculator") {
-                        isTyping = false
-                        model.reset()
-                    }
-                    .buttonStyle(.secondaryAction)
-
-                    Button("Saved Splits (\(store.savedSplits.count))") {
-                        isTyping = false
-                        isShowingHistory = true
-                    }
-                    .buttonStyle(.secondaryAction)
-
-                    links
+                    employeeList
+                    calculateButton
                 }
                 .padding(20)
             }
@@ -68,146 +34,209 @@ struct ContentView: View {
                     .frame(height: 0)
                     .background(Theme.background)
             }
+            .background(Theme.background.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbar {
+                // The number keypads have no return key.
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { isTyping = false }
+                }
+            }
+            .navigationDestination(item: $shownResult) { result in
+                TipBreakdownView(
+                    result: result,
+                    isSaved: isSaved(result),
+                    onSave: { save(result) },
+                    onStartNew: clearEverything
+                )
+            }
+            .alert("Is this right?", isPresented: isAskingQuestions) {
+                Button("Go Back", role: .cancel) {}
+                Button("Yes, Continue") {
+                    model.confirmQuestions()
+                    shownResult = model.result
+                }
+            } message: {
+                Text(model.questions.joined(separator: "\n\n"))
+            }
+            .alert("Remove this employee?", isPresented: isAskingToRemove, presenting: employeeToRemove) { employee in
+                Button("Cancel", role: .cancel) {}
+                Button("Remove", role: .destructive) { model.removeEmployee(employee.id) }
+            } message: { employee in
+                Text("This removes \(model.displayName(of: employee)) and what you typed for them.")
+            }
+            .clearAlert(isPresented: $isAskingToClear, onClear: clearEverything)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .tint(Theme.primaryGreen)
+        .sheet(item: $editedEmployee) { employee in
+            EmployeeEditor(model: model, entry: employee)
+        }
         .sheet(isPresented: $isShowingHistory) {
             HistoryView(store: store)
         }
-        .onChange(of: model.result) {
-            // A new result can be saved again.
-            isSaved = false
-        }
-        .toolbar {
-            // The number keypads have no return key.
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { isTyping = false }
-            }
-        }
-        .alert(
-            model.errorMessage ?? "",
-            isPresented: Binding(
-                get: { model.errorMessage != nil },
-                set: { if !$0 { model.errorMessage = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        }
+        .messageAlert($model.errorMessage)
+        .messageAlert($store.errorMessage, isActive: !isShowingHistory)
     }
+
+    // MARK: - Parts of the screen
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("TipSera")
-                .font(.largeTitle.bold())
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("TipSera")
+                    .font(.system(.largeTitle, weight: .heavy))
+                    .foregroundStyle(Theme.darkGreen)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Fair tips. Fair shares.")
+                    .font(.callout)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            Spacer()
+            settingsMenu
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private var settingsMenu: some View {
+        Menu {
+            Button("Saved Splits (\(store.savedSplits.count))", systemImage: "bookmark") {
+                isTyping = false
+                isShowingHistory = true
+            }
+            Button("Reset Calculator", systemImage: "arrow.clockwise") {
+                isTyping = false
+                isAskingToClear = true
+            }
+            .disabled(!model.hasInput)
+
+            Section {
+                Link(destination: AppLinks.privacyPolicy) {
+                    Label("Privacy Policy", systemImage: "hand.raised")
+                }
+                Link(destination: AppLinks.support) {
+                    Label("Support", systemImage: "questionmark.circle")
+                }
+            }
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(Theme.darkGreen)
-                .accessibilityAddTraits(.isHeader)
-            Text("Fair tips. Fair shares.")
-                .font(.callout)
-                .foregroundStyle(Theme.secondaryText)
+                .frame(width: 48, height: 48)
+                .background(Theme.paleText, in: Circle())
         }
+        .accessibilityLabel("Settings")
     }
 
-    private var links: some View {
-        HStack(spacing: 24) {
-            Link("Privacy Policy", destination: AppLinks.privacyPolicy)
-            Link("Support", destination: AppLinks.support)
-        }
-        .font(.subheadline)
-        .tint(Theme.primaryGreen)
-        .frame(maxWidth: .infinity, minHeight: 44)
-    }
-
-    private var tipsCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("TOTAL POOLED TIPS")
-                .font(.subheadline.bold())
-                .foregroundStyle(Theme.primaryGreen)
-
-            if model.hasEmployeeTips {
-                // The total is added up from the employee cards.
-                Text(employeeTipsTotal)
-                    .font(.title.bold())
+    private var employeeList: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Text("Employees")
+                    .font(.title3.bold())
                     .foregroundStyle(Theme.primaryText)
-                Text("Added up from each employee's tips")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
-            } else {
-                TextField(
-                    "Total pooled tips",
-                    text: Binding(get: { model.totalTips }, set: { model.setTotalTips($0) }),
-                    prompt: Text("$0.00").foregroundStyle(Theme.secondaryText)
+                    .accessibilityAddTraits(.isHeader)
+                Text("\(model.employees.count)")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.primaryText)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(Theme.border, in: RoundedRectangle(cornerRadius: 9))
+                Spacer()
+                addButton
+            }
+
+            ForEach(model.employees) { employee in
+                EmployeeRow(
+                    name: model.displayName(of: employee),
+                    details: model.details(of: employee),
+                    onEdit: { edit(employee) },
+                    onRemove: { remove(employee) }
                 )
-                .font(.title.bold())
-                .keyboardType(.decimalPad)
-                .focused($isTyping)
-                .accessibilityLabel("Total pooled tips")
-                .inputBox(padding: 16)
-                Text("Or enter each employee's tips below")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
             }
+
+            Button {
+                edit(EmployeeEntry())
+            } label: {
+                Label("Add employee", systemImage: "plus.circle")
+            }
+            .buttonStyle(.dashedAction)
         }
-        .card(padding: 20)
     }
 
-    // Shows a dash while a typed amount is not a valid number.
-    private var employeeTipsTotal: String {
-        guard let cents = try? model.addEmployeeTips() else { return "—" }
-        return ResultFormatter.money(cents)
+    private var addButton: some View {
+        Button {
+            edit(EmployeeEntry())
+        } label: {
+            Label("Add", systemImage: "plus")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.darkGreen)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.primaryGreen, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
-    @ViewBuilder
-    private var results: some View {
-        if let result = model.result {
-            VStack(spacing: 16) {
-                Text(ResultFormatter.summary(result))
-                    .font(.body)
-                    .lineSpacing(6)
-                    .foregroundStyle(Theme.primaryText)
-                    .card(padding: 20)
+    private var calculateButton: some View {
+        Button {
+            isTyping = false
+            model.calculate()
+            shownResult = model.result
+        } label: {
+            Label("Calculate Tip Split", systemImage: "plus.forwardslash.minus")
+        }
+        .buttonStyle(.filledAction)
+        .padding(.top, 10)
+    }
 
-                ForEach(result.payouts) { PayoutCard(payout: $0) }
+    // MARK: - Actions
 
-                // Save this split to the phone, only once.
-                Button(isSaved ? "Saved ✓" : "Save Split") {
-                    store.add(result: result)
-                    isSaved = true
-                }
-                .buttonStyle(.secondaryAction)
-                .disabled(isSaved)
-                .opacity(isSaved ? 0.6 : 1)
+    private func edit(_ employee: EmployeeEntry) {
+        isTyping = false
+        editedEmployee = employee
+    }
 
-                ShareLink(item: ResultFormatter.shareMessage(result)) {
-                    Text("Share Results")
-                }
-                .buttonStyle(.primaryAction)
-            }
+    private func remove(_ employee: EmployeeEntry) {
+        isTyping = false
+
+        // Ask first when something would be lost.
+        if employee.hasInput && model.employees.count > 1 {
+            employeeToRemove = employee
         } else {
-            VStack(spacing: 10) {
-                Image(systemName: "dollarsign.circle.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(Theme.primaryGreen)
-                    .accessibilityHidden(true)
-
-                Text("No results yet")
-                    .font(.headline)
-                    .foregroundStyle(Theme.primaryText)
-
-                Text("Enter the tips and hours, then tap Calculate Tips.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .card(padding: 20)
+            model.removeEmployee(employee.id)
         }
     }
 
-    private func binding(_ field: WritableKeyPath<EmployeeEntry, String>, of id: UUID) -> Binding<String> {
+    private func save(_ result: TipDistribution) {
+        if store.add(result: result) {
+            savedResult = result
+        }
+    }
+
+    private func isSaved(_ result: TipDistribution) -> Bool {
+        savedResult == result && store.savedSplits.contains { $0.result == result }
+    }
+
+    private func clearEverything() {
+        model.reset()
+        savedResult = nil
+        shownResult = nil
+    }
+
+    // MARK: - Pop-ups
+
+    private var isAskingQuestions: Binding<Bool> {
         Binding(
-            get: { model.field(field, of: id) },
-            set: { model.setField(field, of: id, to: $0) }
+            get: { !model.questions.isEmpty },
+            set: { if !$0 { model.dismissQuestions() } }
+        )
+    }
+
+    private var isAskingToRemove: Binding<Bool> {
+        Binding(
+            get: { employeeToRemove != nil },
+            set: { if !$0 { employeeToRemove = nil } }
         )
     }
 }

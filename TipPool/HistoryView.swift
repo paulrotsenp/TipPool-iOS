@@ -9,7 +9,7 @@ import SwiftUI
 
 // Shows every saved split, newest first.
 struct HistoryView: View {
-    let store: SavedSplitStore
+    @Bindable var store: SavedSplitStore
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -44,6 +44,7 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("Saved Splits")
+            .messageAlert($store.errorMessage)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
