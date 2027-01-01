@@ -33,7 +33,7 @@ final class ShiftShots: XCTestCase {
     }
 
     func press(_ label: String, up: Bool = false) {
-        let button = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
+        let button = app.buttons.matching(NSPredicate(format: "label LIKE %@", label)).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 5), label)
         for _ in 0..<14 where !button.isHittable { up ? app.swipeDown(velocity: .slow) : app.swipeUp(velocity: .slow) }
         button.tap()
@@ -83,12 +83,12 @@ final class ShiftShots: XCTestCase {
         type("Employee Name", "Maya")
         done()
         if app.keyboards.count > 0 { app.swipeDown(velocity: .slow) }
-        press("1:00 AM")
+        press("1:00?AM")
         sleep(1); shot("2-editor")
         press("Save"); sleep(1)
         press("Edit Employee 2")
         type("Employee Name", "Jordan\n")
-        press("10:30 PM"); press("Save"); sleep(1)
+        press("10:30?PM"); press("Save"); sleep(1)
         top(); shot("3-main")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "9h 00m")).firstMatch.exists)
 
