@@ -4,6 +4,7 @@ import SwiftUI
 /// Nothing changes on the main screen until Save is tapped.
 struct EmployeeEditor: View {
     let model: TipPoolModel
+    let team: TeamStore
     let original: EmployeeEntry
 
     @State private var entry: EmployeeEntry
@@ -11,8 +12,9 @@ struct EmployeeEditor: View {
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
 
-    init(model: TipPoolModel, entry: EmployeeEntry) {
+    init(model: TipPoolModel, team: TeamStore, entry: EmployeeEntry) {
         self.model = model
+        self.team = team
         original = entry
         _entry = State(initialValue: entry)
     }
@@ -29,6 +31,9 @@ struct EmployeeEditor: View {
                         .onChange(of: entry.name) { _, newName in
                             entry.name = InputParser.nameOnly(newName)
                         }
+                    if !suggestedNames.isEmpty {
+                        nameButtons
+                    }
 
                     if model.tipMode == .individual {
                         label("Tips Collected")
@@ -36,11 +41,20 @@ struct EmployeeEditor: View {
                             .keyboardType(.decimalPad)
                     }
 
+                    label("Shift Start")
+                    TimeBox(title: "Shift Start", time: startTime, suggestion: ShiftTime(hour: 16), onPick: pickStart)
+                    Text(startHint)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryText)
+
+                    label("Shift End")
+                    EndTimeButtons(time: entry.endTime, onPick: pickEnd)
+
                     label("Working Time")
                     HStack(spacing: 12) {
-                        input("Hours", label: "Hours", text: $entry.hours)
+                        input("Hours", label: "Hours", text: typedHours)
                             .keyboardType(.numberPad)
-                        input("Minutes", label: "Minutes", text: $entry.minutes)
+                        input("Minutes", label: "Minutes", text: typedMinutes)
                             .keyboardType(.numberPad)
                     }
 
@@ -72,12 +86,81 @@ struct EmployeeEditor: View {
         !model.employees.contains { $0.id == original.id }
     }
 
+    // MARK: - Saved names
+
+    /// Saved names that fit what was typed so far, without people already in the shift.
+    private var suggestedNames: [String] {
+        let typed = entry.name.trimmingCharacters(in: .whitespaces).lowercased()
+
+        return team.members.map(\.name).filter { name in
+            name.lowercased() != typed
+                && (typed.isEmpty || name.lowercased().hasPrefix(typed))
+                && !model.isInShift(name)
+        }
+    }
+
+    private var nameButtons: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(suggestedNames, id: \.self) { name in
+                    Button(name) {
+                        entry.name = name
+                        isTyping = false
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.darkGreen)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Theme.lightGreen, in: Capsule())
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // MARK: - Working time
+
+    private var startTime: ShiftTime? {
+        entry.startTime ?? model.shiftStart
+    }
+
+    private var startHint: String {
+        guard let shiftStart = model.shiftStart else {
+            return "This counts for everyone. You can change it for one person later."
+        }
+        if let ownStart = entry.startTime, ownStart != shiftStart {
+            return "Only for this person. Everyone else started at \(shiftStart.text)."
+        }
+        return "The same for everyone. A change here is only for this person."
+    }
+
+    private func pickStart(_ time: ShiftTime) {
+        isTyping = false
+        entry.startTime = time
+        entry.fillHours(shiftStart: model.shiftStart)
+    }
+
+    private func pickEnd(_ time: ShiftTime) {
+        isTyping = false
+        entry.endTime = time
+        entry.fillHours(shiftStart: model.shiftStart)
+    }
+
+    private var typedHours: Binding<String> {
+        Binding(get: { entry.hours }, set: { entry.typeHours($0) })
+    }
+
+    private var typedMinutes: Binding<String> {
+        Binding(get: { entry.minutes }, set: { entry.typeMinutes($0) })
+    }
+
     private func save() {
         isTyping = false
 
         do {
             try model.check(entry)
             model.save(entry)
+            team.add(entry.name)
             dismiss()
         } catch {
             errorMessage = model.message(for: error)

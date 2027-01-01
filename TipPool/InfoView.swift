@@ -46,14 +46,18 @@ struct HowToUseView: View {
             ),
             .init(
                 title: "2. Add your employees",
-                text: "Tap Add, or the pencil next to a name. Type the name, hours and minutes. For 7.5 hours, type 7 hours and 30 minutes."
+                text: "Tap Add, or the pencil next to a name. Names are saved on this iPhone, so next time you can choose them from a list. Swipe left on a saved name to delete it."
             ),
             .init(
-                title: "3. Calculate",
+                title: "3. Enter the hours",
+                text: "Choose when the shift started, then tap when each person finished. A shift can end after midnight. You can also type the hours. For 7.5 hours, type 7 hours and 30 minutes."
+            ),
+            .init(
+                title: "4. Calculate",
                 text: "Tap Calculate Tip Split. Everyone gets a share that matches the time they worked, and every cent is paid out."
             ),
             .init(
-                title: "4. Share or save",
+                title: "5. Share or save",
                 text: "Send the results as a message, or save them on this iPhone. Find saved splits in Settings. Swipe left on one to delete it."
             ),
             .init(

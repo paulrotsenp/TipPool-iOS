@@ -12,8 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: large, device: "iPhone 18 Pro Max", tests: "-only-testing:TipPoolUITests/StoreShots"}
-          - {name: medium, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests/StoreShots"}
+          - {name: shift, device: "iPhone 18 Pro", tests: ""}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:

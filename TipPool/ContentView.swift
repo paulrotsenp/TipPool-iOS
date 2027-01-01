@@ -4,11 +4,13 @@ import SwiftUI
 struct ContentView: View {
     @State private var model = TipPoolModel()
     @State private var store = SavedSplitStore()
+    @State private var team = TeamStore()
     @State private var editedEmployee: EmployeeEntry?
     @State private var employeeToRemove: EmployeeEntry?
     @State private var shownResult: TipDistribution?
     @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
+    @State private var isChoosingNames = false
     @State private var isShowingSettings = false
     @AppStorage("currency") private var currency = Currency.usd
     @AppStorage("haptics") private var hasHaptics = true
@@ -80,7 +82,10 @@ struct ContentView: View {
         }
         .tint(Theme.primaryGreen)
         .sheet(item: $editedEmployee) { employee in
-            EmployeeEditor(model: model, entry: employee)
+            EmployeeEditor(model: model, team: team, entry: employee)
+        }
+        .sheet(isPresented: $isChoosingNames) {
+            TeamPicker(model: model, team: team)
         }
         .sheet(isPresented: $isShowingHistory) {
             HistoryView(store: store)
@@ -92,6 +97,7 @@ struct ContentView: View {
         .sensoryFeedback(trigger: model.errorMessage) { _, new in hasHaptics && new != nil ? .error : nil }
         .messageAlert($model.errorMessage)
         .messageAlert($store.errorMessage, isActive: !isShowingHistory)
+        .messageAlert($team.errorMessage, isActive: !isChoosingNames && editedEmployee == nil)
     }
 
     // MARK: - Parts of the screen
@@ -150,6 +156,13 @@ struct ContentView: View {
                 }
             }
 
+            TimeBox(
+                title: "Shift Start",
+                time: model.shiftStart,
+                suggestion: ShiftTime(hour: 16),
+                onPick: model.setShiftStart
+            )
+
             ForEach(model.employees) { employee in
                 EmployeeRow(
                     name: model.displayName(of: employee),
@@ -157,6 +170,16 @@ struct ContentView: View {
                     onEdit: { edit(employee) },
                     onRemove: { remove(employee) }
                 )
+            }
+
+            if !team.members.isEmpty {
+                Button {
+                    isTyping = false
+                    isChoosingNames = true
+                } label: {
+                    Label("Choose saved names", systemImage: "person.2")
+                }
+                .buttonStyle(.outlinedAction)
             }
 
             Button {

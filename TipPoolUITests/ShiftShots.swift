@@ -1,6 +1,6 @@
 import XCTest
 
-final class StoreShots: XCTestCase {
+final class ShiftShots: XCTestCase {
     let app = XCUIApplication()
     var folder: String { ProcessInfo.processInfo.environment["SHOTS"] ?? "/tmp/shots-out" }
 
@@ -68,37 +68,44 @@ final class StoreShots: XCTestCase {
         item.tap()
     }
 
-    func testStore() {
+    func row(_ start: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
+    func testShift() {
         app.launch()
         type("Total pooled tips", "862.50"); done()
-        person("Edit Employee 1", "Maya", "6", "30")
-        person("Edit Employee 2", "Jordan", "5")
-        person("Add employee", "Sam", "7", "15")
-        top(); sleep(3)
-        shot("main")
-        press("Calculate Tip Split")
-        XCTAssertTrue(app.staticTexts["All tips accounted for"].waitForExistence(timeout: 5))
-        sleep(3)
-        shot("breakdown")
-        press("Save Split")
-        press("Start New Calculation")
-        answer("Clear everything?", "Clear", "x-clear")
-        press("Individual Tips")
-        person("Edit Employee 1", "Maya", tips: "342.50", "6", "30")
-        person("Edit Employee 2", "Jordan", tips: "198", "5")
-        person("Add employee", "Sam", tips: "286.25", "7", "15")
-        top(); sleep(3)
-        shot("individual")
-        press("Settings", up: true)
-        sleep(3)
-        shot("settings")
-        choose("Appearance", "Dark")
-        sleep(2)
-        shot("settings-dark")
-        app.navigationBars.buttons.firstMatch.tap()
-        press("Calculate Tip Split")
-        XCTAssertTrue(app.staticTexts["All tips accounted for"].waitForExistence(timeout: 5))
-        sleep(3)
-        shot("breakdown-dark")
+        row("Shift Start").tap()
+        sleep(1); shot("1-wheel")
+        app.buttons["Set"].tap()
+        sleep(1)
+        press("Edit Employee 1")
+        type("Employee Name", "Maya")
+        done()
+        if app.keyboards.count > 0 { app.swipeDown(velocity: .slow) }
+        press("1:00 AM")
+        sleep(1); shot("2-editor")
+        press("Save"); sleep(1)
+        press("Edit Employee 2")
+        type("Employee Name", "Jordan\n")
+        press("10:30 PM"); press("Save"); sleep(1)
+        top(); shot("3-main")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "9h 00m")).firstMatch.exists)
+
+        // Like opening the app the next day.
+        app.terminate(); app.launch()
+        press("Edit Employee 1"); sleep(1); shot("4-suggestions")
+        press("Maya"); sleep(1); shot("5-name-chosen")
+        press("Cancel"); sleep(1)
+        press("Choose saved names"); sleep(1)
+        row("Maya").tap(); row("Jordan").tap()
+        shot("6-picker")
+        press("Add 2"); sleep(1); top(); shot("7-added")
+
+        app.terminate()
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL", "-appearance", "Dark"]
+        app.launch()
+        shot("8-large-main")
+        press("Edit Employee 1"); sleep(1); app.swipeUp(); shot("9-large-editor")
     }
 }

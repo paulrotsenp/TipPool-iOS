@@ -1,4 +1,0 @@
-Test Case '-[TipPoolUITests.StoreShots testStore]' passed (484.922 seconds).
-	 Executed 1 test, with 0 failures (0 unexpected) in 484.922 (484.936) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 484.922 (484.937) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 484.922 (484.943) seconds
