@@ -92,57 +92,34 @@ final class ProShots: XCTestCase {
         press("Save"); sleep(1)
     }
 
-    func addShift(_ name: String) {
-        let now = Date()
-        let hour = Calendar.current.component(.hour, from: now)
-        let day = hour < 5 ? now.addingTimeInterval(-6 * 3600) : now
-        press("Add shift on " + day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-        let field = app.textFields["New name"].firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap(); field.typeText(name + "\n")
-        row("Start").tap(); sleep(1)
-        press("Set"); sleep(1)
-        shot("08-shift-\(name)")
-        press("Save"); sleep(1)
-    }
-
-    func testPro() {
+    func testRulesAndReport() {
         launch([])
-        shot("01-free-main")
-        press("Settings", up: true); sleep(1); shot("02-free-settings")
-        press("Get TipSera Pro"); sleep(6); shot("03-paywall")
-
-        launch(["-unlockPro"])
-        press("Settings", up: true); sleep(1); shot("04-pro-settings")
-        press("Split rules"); sleep(1)
+        press("Settings", up: true); sleep(1); shot("01-settings")
+        press("Split rules"); sleep(1); shot("02-rules-empty")
         addRole("Server", "10"); addRole("Busser", "5")
-        press("Points"); sleep(1); shot("06-rules")
-        press("Percentages"); sleep(1); shot("07-rules-percent")
-        press("Points"); back()
-        press("Shift schedule"); sleep(1)
-        addShift("Maya"); addShift("Jordan")
-        shot("09-schedule"); back(); back()
+        press("Percentages"); sleep(1); shot("06-rules-percent")
+        press("Points"); sleep(1); shot("07-rules")
+        back(); back()
 
         type("Total pooled tips", "862.50"); done()
-        shot("10-main-schedule")
-        press("Add 2 from the schedule"); sleep(1)
-        for (name, role, end) in [("Maya", "Server", "1:00?AM"), ("Jordan", "Busser", "10:30?PM")] {
-            press("Edit " + name); sleep(1)
+        row("Shift Start").tap(); sleep(1); press("Set"); sleep(1)
+        for (number, name, role, end) in [("1", "Maya", "Server", "1:00?AM"), ("2", "Jordan", "Busser", "10:30?PM")] {
+            press("Edit Employee " + number); sleep(1)
+            type("Employee Name", name + "\n")
             press("Role"); sleep(1); press(role); sleep(1)
             press(end); sleep(1)
-            if name == "Maya" { shot("11-editor") }
+            if name == "Maya" { shot("08-editor") }
             press("Save"); sleep(1)
         }
-        top(); shot("12-main-filled")
-        press("Calculate Tip Split"); sleep(2); shot("13-breakdown")
+        top(); shot("09-main")
+        press("Calculate Tip Split"); sleep(2); shot("10-breakdown")
         press("Save Split"); sleep(1); back()
         press("Settings", up: true); sleep(1)
-        press("Payday report"); sleep(2); shot("14-payday")
-        press("Share PDF"); sleep(4); shot("15-share")
+        press("Tip report"); sleep(2); shot("11-report")
+        press("Share PDF"); sleep(4); shot("12-share")
 
-        launch(["-unlockPro", "-appearance", "Dark"])
-        press("Settings", up: true); press("Payday report"); sleep(2); shot("16-payday-dark"); back()
-        press("Shift schedule"); sleep(2); shot("17-schedule-dark"); back()
-        press("Split rules"); sleep(2); shot("18-rules-dark")
+        launch(["-appearance", "Dark"])
+        press("Settings", up: true); press("Tip report"); sleep(2); shot("13-report-dark"); back()
+        press("Split rules"); sleep(2); shot("14-rules-dark")
     }
 }

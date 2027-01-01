@@ -1,10 +1,13 @@
 import UIKit
 
-/// Makes the files of the payday report.
-enum PaydayFiles {
+/// Makes the files of the tip report.
+enum TipReportFiles {
+    /// The report can't know about tips that were never entered.
+    static let note = "These are the tips recorded in TipSera. Cash tips nobody entered aren't included."
+
     /// A spreadsheet that Excel, Numbers and Google Sheets can open.
-    static func spreadsheet(_ reports: [PaydayReport]) -> String {
-        var lines = ["Name,Shifts,Hours,Tips,Currency"]
+    static func spreadsheet(_ reports: [TipReport]) -> String {
+        var lines = ["Name,Shifts,Hours,Tips recorded,Currency"]
 
         for report in reports {
             for row in report.rows {
@@ -15,7 +18,7 @@ enum PaydayFiles {
         return lines.joined(separator: "\r\n") + "\r\n"
     }
 
-    static func pdf(_ reports: [PaydayReport], title: String) -> Data {
+    static func pdf(_ reports: [TipReport], title: String) -> Data {
         let page = CGRect(x: 0, y: 0, width: 612, height: 792) // US Letter
         let bottom = page.height - 60
 
@@ -24,9 +27,10 @@ enum PaydayFiles {
 
             func startPage() {
                 context.beginPage()
-                draw("TipSera Payday Report", at: 50, 50, size: 20, isBold: true)
+                draw("TipSera Tip Report", at: 50, 50, size: 20, isBold: true)
                 draw(title, at: 50, 78, size: 12)
-                y = 112
+                draw(note, at: 50, 98, size: 10)
+                y = 128
             }
 
             func drawRow(_ cells: [String], isBold: Bool = false) {
@@ -51,8 +55,8 @@ enum PaydayFiles {
     }
 
     /// Saves both files where the share sheet can read them.
-    static func write(_ reports: [PaydayReport], title: String, name: String) throws -> (pdf: URL, spreadsheet: URL) {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "Payday")
+    static func write(_ reports: [TipReport], title: String, name: String) throws -> (pdf: URL, spreadsheet: URL) {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "TipReport")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 

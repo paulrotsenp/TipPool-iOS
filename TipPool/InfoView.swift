@@ -57,20 +57,16 @@ struct HowToUseView: View {
                 text: "Send the results as a message, or save them on this iPhone. Find saved splits in Settings. Swipe left on one to delete it."
             ),
             .init(
-                title: "Saved names and shift times (Pro)",
+                title: "Saved names and shift times",
                 text: "Names are saved on this iPhone, so you can choose them from a list. Swipe left on one to delete it. Choose when the shift started, then tap when each person finished. A shift can end after midnight."
             ),
             .init(
-                title: "Shift schedule (Pro)",
-                text: "Plan the week in Settings and share it as a message. On the day, the main screen offers to add everyone who is planned."
-            ),
-            .init(
-                title: "Split rules (Pro)",
+                title: "Split rules",
                 text: "Add your roles in Settings, then split by points or percentages. By hours, roles don't change the split."
             ),
             .init(
-                title: "Payday report (Pro)",
-                text: "Save a split after every shift. The report in Settings adds them up for the dates you choose, as a PDF or spreadsheet."
+                title: "Tip report",
+                text: "Save a split after every shift. The report in Settings adds them up for the dates you choose, as a PDF or spreadsheet. Cash tips nobody entered aren't included."
             ),
             .init(
                 title: "Changing the currency",
@@ -85,7 +81,7 @@ struct AboutView: View {
         InfoView(title: "About", paragraphs: [
             .init(
                 title: "TipSera \(AppInfo.version)",
-                text: "TipSera splits tips among a team by the time each person worked. With TipSera Pro, roles can count too."
+                text: "TipSera splits tips among a team by the time each person worked. Roles can count too."
             ),
             .init(
                 title: "Fair to the cent",

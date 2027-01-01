@@ -1,7 +1,7 @@
 import XCTest
 @testable import TipPool
 
-final class ProTests: XCTestCase {
+final class RulesAndReportTests: XCTestCase {
     private let server = Role(name: "Server", points: 10, percent: 70)
     private let busser = Role(name: "Busser", points: 5, percent: 20)
     private let host = Role(name: "Host", points: 0, percent: 10)
@@ -87,7 +87,7 @@ final class ProTests: XCTestCase {
         XCTAssertEqual(model.result?.payouts.map(\.employee.role), ["Server", "Busser"])
         XCTAssertEqual(model.details(of: model.employees[0]), "Server · 5h 00m")
 
-        // Without Pro there are no rules, and the split is by hours again.
+        // Without rules, the split is by hours again.
         model.setRules(SplitRules())
         XCTAssertNil(model.result)
         model.calculate()
@@ -160,10 +160,10 @@ final class ProTests: XCTestCase {
         }
     }
 
-    // MARK: - Payday report
+    // MARK: - Tip report
 
     func testReportAddsUpShifts() throws {
-        let reports = PaydayReport.make(from: [
+        let reports = TipReport.make(from: [
             try split(9, cents: 10_000, [worker("Ana", 6), worker("Ben", 4)]),
             try split(10, cents: 5_000, [worker("ana", 5, 30)]),
             try split(10, cents: 700, [worker("Ben", 2)], .eur),
@@ -171,14 +171,14 @@ final class ProTests: XCTestCase {
 
         XCTAssertEqual(reports.map(\.currency), [.usd, .eur])
         XCTAssertEqual(reports[0].rows, [
-            PaydayRow(name: "Ana", shifts: 2, minutes: 11 * 60 + 30, cents: 11_000),
-            PaydayRow(name: "Ben", shifts: 1, minutes: 4 * 60, cents: 4_000),
+            TipReportRow(name: "Ana", shifts: 2, minutes: 11 * 60 + 30, cents: 11_000),
+            TipReportRow(name: "Ben", shifts: 1, minutes: 4 * 60, cents: 4_000),
         ])
         XCTAssertEqual(reports[0].totalCents, 15_000)
         XCTAssertEqual(reports[1].totalCents, 700)
 
-        XCTAssertEqual(PaydayFiles.spreadsheet(reports), """
-        Name,Shifts,Hours,Tips,Currency\r
+        XCTAssertEqual(TipReportFiles.spreadsheet(reports), """
+        Name,Shifts,Hours,Tips recorded,Currency\r
         "Ana",2,11.50,110.00,USD\r
         "Ben",1,4.00,40.00,USD\r
         "Ben",1,2.00,7.00,EUR\r
@@ -188,64 +188,12 @@ final class ProTests: XCTestCase {
 
     func testReportFiles() throws {
         let staff = (1...60).map { worker("Person" + String(repeating: "x", count: $0), 1) }
-        let reports = PaydayReport.make(from: [try split(9, cents: 60_000, staff)])
-        let files = try PaydayFiles.write(reports, title: "Test", name: "Payday Test")
+        let reports = TipReport.make(from: [try split(9, cents: 60_000, staff)])
+        let files = try TipReportFiles.write(reports, title: "Test", name: "Tip Test")
 
         // 60 people don't fit on one page.
         let pdf = try XCTUnwrap(CGPDFDocument(files.pdf as CFURL))
         XCTAssertEqual(pdf.numberOfPages, 3)
         XCTAssertEqual(try String(contentsOf: files.spreadsheet, encoding: .utf8).components(separatedBy: "\r\n").count, 62)
-    }
-
-    // MARK: - Schedule
-
-    func testScheduleSurvivesRestartAndMakesAMessage() {
-        let fileURL = makeFile()
-        let store = ScheduleStore(fileURL: fileURL)
-        let late = PlannedShift(name: "Ben", day: friday, start: ShiftTime(hour: 17))
-        var early = PlannedShift(name: "Ana", day: friday, start: ShiftTime(hour: 15), end: ShiftTime(hour: 22))
-        store.save([late, early])
-
-        early.start = ShiftTime(hour: 16)
-        store.save([early])
-        XCTAssertEqual(store.shifts(on: friday), [early, late])
-        XCTAssertTrue(store.hasShift("ana", on: friday))
-        XCTAssertFalse(store.hasShift("ana", on: friday, except: early.id))
-        XCTAssertFalse(store.hasShift("ana", on: friday.adding(days: 1)))
-
-        let week = friday.week
-        XCTAssertEqual(store.message(for: week), """
-        Schedule, \(week[0].shortText) – \(week[6].shortText)
-
-        \(friday.longText)
-        Ana: \(early.start.text) – \(ShiftTime(hour: 22).text)
-        Ben: \(late.start.text) – close
-        """)
-
-        store.delete(early)
-        XCTAssertEqual(ScheduleStore(fileURL: fileURL).shifts, [late])
-    }
-
-    func testScheduleFillsInTheSplit() {
-        let model = TipPoolModel()
-        model.setRules(SplitRules(roles: [server]))
-        model.save(EmployeeEntry(name: "Dan", hours: "3"))
-        let four = ShiftTime(hour: 16)
-        model.addShifts([
-            PlannedShift(name: "Ana", day: friday, start: four, end: ShiftTime(hour: 1)),
-            PlannedShift(name: "Ben", day: friday, start: ShiftTime(hour: 17)),
-            PlannedShift(name: "dan", day: friday, start: four, end: ShiftTime(hour: 23)),
-        ], team: [TeamMember(name: "Ana", roleID: server.id)])
-
-        XCTAssertEqual(model.employees.map(\.name), ["Ana", "Ben", "Dan"])
-        XCTAssertEqual(model.employees.map(\.hours), ["9", "", "3"])
-        XCTAssertEqual(model.employees[0].roleID, server.id)
-        XCTAssertEqual(model.shiftStart, four)
-
-        // Ben's end is tapped at closing time, and his own start still counts.
-        var ben = model.employees[1]
-        ben.endTime = ShiftTime(hour: 23)
-        ben.fillHours(shiftStart: model.shiftStart)
-        XCTAssertEqual(ben.hours, "6")
     }
 }

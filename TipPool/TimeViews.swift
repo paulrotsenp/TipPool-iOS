@@ -5,7 +5,6 @@ struct TimeBox: View {
     let title: String
     let time: ShiftTime?
     let suggestion: ShiftTime
-    var emptyText = "Choose"
     let onPick: (ShiftTime) -> Void
 
     @State private var isPicking = false
@@ -20,7 +19,7 @@ struct TimeBox: View {
                     .accessibilityHidden(true)
                 Text(title)
                 Spacer(minLength: 0)
-                Text(time?.text ?? emptyText)
+                Text(time?.text ?? "Choose")
                     .fontWeight(.semibold)
                     .foregroundStyle(time == nil ? Theme.secondaryText : Theme.primaryText)
                 Image(systemName: "chevron.down")

@@ -63,7 +63,7 @@ final class TipPoolModel {
     private(set) var currency = Currency.usd
     private(set) var totalTips = ""
 
-    /// How the tips are split. Only Pro can change it from hours.
+    /// How the tips are split: by hours, or by role too.
     private(set) var rules = SplitRules()
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
 
@@ -264,21 +264,6 @@ final class TipPoolModel {
     func addEmployees(_ members: [TeamMember]) {
         for member in members {
             add(EmployeeEntry(name: member.name, roleID: member.roleID))
-        }
-    }
-
-    /// Adds everyone who is planned, with their times. People already in the list stay as they are.
-    func addShifts(_ shifts: [PlannedShift], team: [TeamMember]) {
-        if shiftStart == nil, let first = shifts.first {
-            setShiftStart(first.start)
-        }
-
-        for shift in shifts {
-            let member = team.first { $0.name.lowercased() == shift.name.lowercased() }
-            var entry = EmployeeEntry(name: shift.name, endTime: shift.end, roleID: member?.roleID)
-            entry.startTime = shift.start == shiftStart ? nil : shift.start
-            entry.fillHours(shiftStart: shiftStart)
-            add(entry)
         }
     }
 

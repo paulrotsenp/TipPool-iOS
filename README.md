@@ -11,11 +11,10 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 - Checks for invalid amounts and times
 - Share the results as text, or save them on the phone
 - Settings for light or dark mode, currency sign and haptic feedback
-- TipSera Pro, a monthly subscription:
-  - Saved names, and start and end times that also work past midnight
-  - Split rules by role, with points or percentages
-  - A shift schedule to share as a message and use for the split
-  - A payday report as a PDF or spreadsheet
+- Names are saved, so the next shift starts by choosing who worked
+- Pick start and end times and the app works out the hours, also past midnight
+- Split by role too, with points or percentages
+- A tip report for any dates, as a PDF or spreadsheet
 - Works offline and collects no data
 
 ## How the split works
@@ -41,9 +40,7 @@ With points, each person's minutes are multiplied by the points of their role. W
 | `ShiftTime.swift`, `TimeViews.swift` | Start and end times |
 | `TeamStore.swift`, `TeamPicker.swift` | Saved names |
 | `SplitRules.swift`, `RulesView.swift` | Roles, points and percentages |
-| `Schedule.swift`, `ScheduleView.swift`, `ShiftDay.swift` | The shift schedule |
-| `PaydayReport.swift`, `PaydayFiles.swift`, `PaydayView.swift` | The payday report and its PDF and spreadsheet |
-| `ProStore.swift`, `ProView.swift` | The subscription, with StoreKit 2 |
+| `TipReport.swift`, `TipReportFiles.swift`, `TipReportView.swift`, `ShiftDay.swift` | The tip report and its PDF and spreadsheet |
 | `SavedSplitStore.swift`, `HistoryView.swift` | Saved splits |
 | `SettingsView.swift`, `SettingsRow.swift`, `InfoView.swift`, `Preferences.swift` | Settings |
 | `Theme.swift`, `SharedViews.swift` | Colors, buttons and small shared parts |
@@ -55,8 +52,6 @@ Built with Swift, SwiftUI, Observation and XCTest. No third-party libraries.
 
 1. Open `TipPool.xcodeproj` in Xcode 26 or later.
 2. Choose an iPhone simulator and press Run (⌘R). Press ⌘U to run the tests.
-
-`TipSera.storekit` is a test store for Xcode, so the subscription can be tried in the simulator without paying.
 
 To run on your own iPhone, pick your team under **Signing & Capabilities** first. Requires iOS 17 or later.
 

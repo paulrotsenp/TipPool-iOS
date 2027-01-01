@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Adds up the saved splits between two dates.
-struct PaydayView: View {
+struct TipReportView: View {
     let store: SavedSplitStore
 
     @State private var from = ShiftDay.working().adding(days: -13).date
@@ -25,7 +25,7 @@ struct PaydayView: View {
     }
 
     var body: some View {
-        let reports = PaydayReport.make(from: counted)
+        let reports = TipReport.make(from: counted)
 
         List {
             Section {
@@ -37,12 +37,16 @@ struct PaydayView: View {
             .listRowBackground(Theme.card)
 
             ForEach(reports) { report in
-                Section(reports.count > 1 ? report.currency.label : "Totals") {
+                Section {
                     ForEach(report.rows) { row in
                         line(row.name, "\(row.shifts) \(row.shifts == 1 ? "shift" : "shifts") · \(time(row.minutes))", row.cents, report.currency)
                     }
                     line("Total", time(report.totalMinutes), report.totalCents, report.currency)
                         .bold()
+                } header: {
+                    Text(reports.count > 1 ? "Tips recorded, \(report.currency.label)" : "Tips recorded")
+                } footer: {
+                    Text(TipReportFiles.note)
                 }
                 .listRowBackground(Theme.card)
             }
@@ -80,10 +84,10 @@ struct PaydayView: View {
                     .allowsHitTesting(false)
             }
         }
-        .navigationTitle("Payday Report")
+        .navigationTitle("Tip Report")
         .navigationBarTitleDisplayMode(.inline)
         .solidTitleBar()
-        .toolbar { ScreenTitle("Payday Report") }
+        .toolbar { ScreenTitle("Tip Report") }
         .messageAlert($errorMessage)
         .onChange(of: reports, initial: true) { _, newReports in makeFiles(newReports) }
         .onChange(of: title) { makeFiles(reports) }
@@ -118,11 +122,11 @@ struct PaydayView: View {
         )
     }
 
-    private func makeFiles(_ reports: [PaydayReport]) {
+    private func makeFiles(_ reports: [TipReport]) {
         guard !reports.isEmpty else { return }
 
         do {
-            files = try PaydayFiles.write(reports, title: title, name: "Payday \(ShiftDay(date: from).shortText) - \(ShiftDay(date: to).shortText)")
+            files = try TipReportFiles.write(reports, title: title, name: "Tips \(ShiftDay(date: from).shortText) - \(ShiftDay(date: to).shortText)")
         } catch {
             files = nil
             errorMessage = "The report files couldn't be made. Your iPhone may be out of storage."

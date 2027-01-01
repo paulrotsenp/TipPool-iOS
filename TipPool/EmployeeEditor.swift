@@ -6,18 +6,16 @@ struct EmployeeEditor: View {
     let model: TipPoolModel
     let team: TeamStore
     let original: EmployeeEntry
-    let isPro: Bool
 
     @State private var entry: EmployeeEntry
     @State private var errorMessage: String?
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
 
-    init(model: TipPoolModel, team: TeamStore, entry: EmployeeEntry, isPro: Bool = false) {
+    init(model: TipPoolModel, team: TeamStore, entry: EmployeeEntry) {
         self.model = model
         self.team = team
         original = entry
-        self.isPro = isPro
         _entry = State(initialValue: entry)
     }
 
@@ -33,11 +31,11 @@ struct EmployeeEditor: View {
                         .onChange(of: entry.name) { _, newName in
                             entry.name = InputParser.nameOnly(newName)
                         }
-                    if isPro && !suggestedNames.isEmpty {
+                    if !suggestedNames.isEmpty {
                         nameButtons
                     }
 
-                    if isPro && !model.rules.roles.isEmpty {
+                    if !model.rules.roles.isEmpty {
                         label("Role")
                         roleMenu
                     }
@@ -48,9 +46,7 @@ struct EmployeeEditor: View {
                             .keyboardType(.decimalPad)
                     }
 
-                    if isPro {
-                        shiftTimes
-                    }
+                    shiftTimes
 
                     label("Working Time")
                     HStack(spacing: 12) {
@@ -188,9 +184,7 @@ struct EmployeeEditor: View {
         do {
             try model.check(entry)
             model.save(entry)
-            if isPro {
-                team.add(entry.name, roleID: entry.roleID)
-            }
+            team.add(entry.name, roleID: entry.roleID)
             dismiss()
         } catch {
             errorMessage = model.message(for: error)
