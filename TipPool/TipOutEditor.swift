@@ -125,7 +125,9 @@ struct TipOutEditor: View {
     private func salesRow(_ title: String, text: Binding<String>) -> some View {
         HStack {
             Text(title)
+                .accessibilityHidden(true)
             TextField(title, text: text, prompt: Text("0.00"))
+                .accessibilityLabel(title)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .focused($isTyping)

@@ -1,9 +1,0 @@
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:21: error: -[TipPoolUITests.ProShots testTipOut] : XCTAssertTrue failed - Food sales
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:23: error: -[TipPoolUITests.ProShots testTipOut] : Failed to tap TextField (First Match): No matches found for first query match sequence: `Descendants matching type TextField` -> `Elements matching predicate 'label == "Food sa
-Test Case '-[TipPoolUITests.ProShots testTipOut]' failed (100.945 seconds).
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:21: error: -[TipPoolUITests.ProShots testTipOut] : XCTAssertTrue failed - Food sales
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:23: error: -[TipPoolUITests.ProShots testTipOut] : Failed to tap TextField (First Match): No matches found for first query match sequence: `Descendants matching type TextField` -> `Elements matching predicate 'label == "Food sa
-Test Case '-[TipPoolUITests.ProShots testTipOut]' failed (66.135 seconds).
-	 Executed 2 tests, with 4 failures (0 unexpected) in 167.080 (167.104) seconds
-	 Executed 2 tests, with 4 failures (0 unexpected) in 167.080 (167.105) seconds
-	 Executed 2 tests, with 4 failures (0 unexpected) in 167.080 (167.161) seconds
