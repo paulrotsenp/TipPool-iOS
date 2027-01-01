@@ -1,0 +1,52 @@
+{
+  "identifier" : "7C1D5E20",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "7C1D5E21",
+      "localizations" : [
+
+      ],
+      "name" : "TipSera Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "7C1D5E22",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Saved names, shift times, split rules, schedule and payday report",
+              "displayName" : "TipSera Pro",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.rotsen.tippool.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "TipSera Pro Monthly",
+          "subscriptionGroupID" : "7C1D5E21",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

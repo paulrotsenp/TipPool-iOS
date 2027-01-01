@@ -46,7 +46,8 @@ struct PayoutCard: View {
 
     private var details: String {
         let time = ResultFormatter.time(hours: payout.employee.hours, minutes: payout.employee.minutes)
-        return "\(time) · \(ResultFormatter.percent(payout.percentHundredths))"
+        let role = payout.employee.role.map { $0 + " · " } ?? ""
+        return "\(role)\(time) · \(ResultFormatter.percent(payout.percentHundredths))"
     }
 
     private var bar: some View {

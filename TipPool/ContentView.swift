@@ -5,17 +5,22 @@ struct ContentView: View {
     @State private var model = TipPoolModel()
     @State private var store = SavedSplitStore()
     @State private var team = TeamStore()
+    @State private var rules = RulesStore()
+    @State private var schedule = ScheduleStore()
+    @State private var pro = ProStore()
     @State private var editedEmployee: EmployeeEntry?
     @State private var employeeToRemove: EmployeeEntry?
     @State private var shownResult: TipDistribution?
     @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
     @State private var isChoosingNames = false
+    @State private var isShowingPro = false
     @State private var isShowingSettings = false
     @AppStorage("currency") private var currency = Currency.usd
     @AppStorage("haptics") private var hasHaptics = true
     @FocusState private var isTyping: Bool
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -58,7 +63,11 @@ struct ContentView: View {
             }
             .navigationDestination(isPresented: $isShowingSettings) {
                 SettingsView(
-                    savedSplitCount: store.savedSplits.count,
+                    pro: pro,
+                    store: store,
+                    team: team,
+                    rules: rules,
+                    schedule: schedule,
                     canReset: model.hasInput,
                     onShowSavedSplits: { isShowingHistory = true },
                     onReset: clearEverything
@@ -82,14 +91,23 @@ struct ContentView: View {
         }
         .tint(Theme.primaryGreen)
         .sheet(item: $editedEmployee) { employee in
-            EmployeeEditor(model: model, team: team, entry: employee)
+            EmployeeEditor(model: model, team: team, entry: employee, isPro: pro.isPro)
         }
         .sheet(isPresented: $isChoosingNames) {
             TeamPicker(model: model, team: team)
         }
+        .sheet(isPresented: $isShowingPro) {
+            ProView(pro: pro)
+        }
         .sheet(isPresented: $isShowingHistory) {
             HistoryView(store: store)
         }
+        .task { await pro.watch() }
+        .onChange(of: scenePhase) {
+            // The subscription can end while the app is in the background.
+            if scenePhase == .active { Task { await pro.refresh() } }
+        }
+        .onChange(of: activeRules, initial: true) { model.setRules(activeRules) }
         .onChange(of: currency, initial: true) { model.setCurrency(currency) }
         .sensoryFeedback(trigger: model.tipMode) { hasHaptics ? .selection : nil }
         .sensoryFeedback(trigger: shownResult) { _, new in hasHaptics && new != nil ? .success : nil }
@@ -156,12 +174,24 @@ struct ContentView: View {
                 }
             }
 
-            TimeBox(
-                title: "Shift Start",
-                time: model.shiftStart,
-                suggestion: ShiftTime(hour: 16),
-                onPick: model.setShiftStart
-            )
+            if pro.isPro {
+                TimeBox(
+                    title: "Shift Start",
+                    time: model.shiftStart,
+                    suggestion: ShiftTime(hour: 16),
+                    onPick: model.setShiftStart
+                )
+            }
+
+            if !plannedShifts.isEmpty {
+                Button {
+                    isTyping = false
+                    model.addShifts(plannedShifts, team: team.members)
+                } label: {
+                    Label("Add \(plannedShifts.count) from the schedule", systemImage: "calendar")
+                }
+                .buttonStyle(.outlinedAction)
+            }
 
             ForEach(model.employees) { employee in
                 EmployeeRow(
@@ -172,12 +202,12 @@ struct ContentView: View {
                 )
             }
 
-            if !team.members.isEmpty {
+            if !pro.isPro || !team.members.isEmpty {
                 Button {
                     isTyping = false
-                    isChoosingNames = true
+                    if pro.isPro { isChoosingNames = true } else { isShowingPro = true }
                 } label: {
-                    Label("Choose saved names", systemImage: "person.2")
+                    Label("Choose saved names", systemImage: pro.isPro ? "person.2" : "lock")
                 }
                 .buttonStyle(.outlinedAction)
             }
@@ -189,6 +219,17 @@ struct ContentView: View {
             }
             .buttonStyle(.dashedAction)
         }
+    }
+
+    /// Without Pro, tips are split by hours.
+    private var activeRules: SplitRules {
+        pro.isPro ? rules.rules : SplitRules()
+    }
+
+    /// Today's planned people who aren't in the list yet.
+    private var plannedShifts: [PlannedShift] {
+        guard pro.isPro else { return [] }
+        return schedule.shifts(on: ShiftDay.working()).filter { !model.isInShift($0.name) }
     }
 
     private var addButton: some View {

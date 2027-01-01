@@ -29,7 +29,8 @@ enum ResultFormatter {
     static func shareMessage(_ result: TipDistribution) -> String {
         let lines = result.payouts.map { payout in
             let worked = time(hours: payout.employee.hours, minutes: payout.employee.minutes)
-            return "\n\(payout.employee.name): \(money(payout.cents, result.currency)) (\(worked))"
+            let role = payout.employee.role.map { $0 + ", " } ?? ""
+            return "\n\(payout.employee.name): \(money(payout.cents, result.currency)) (\(role)\(worked))"
         }
         return "TipSera - Tip Distribution\n\n" + summary(result) + "\n\nEmployee Payouts\n" + lines.joined()
     }

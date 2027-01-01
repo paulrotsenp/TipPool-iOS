@@ -11,6 +11,7 @@ struct EmployeeEntry: Identifiable, Equatable {
     /// Only for someone who started at a different time than everyone else.
     var startTime: ShiftTime?
     var endTime: ShiftTime?
+    var roleID: UUID?
 
     var hasInput: Bool {
         [name, tips, hours, minutes].contains { !isBlank($0) }
@@ -61,6 +62,9 @@ final class TipPoolModel {
     private(set) var tipMode = TipMode.pooled
     private(set) var currency = Currency.usd
     private(set) var totalTips = ""
+
+    /// How the tips are split. Only Pro can change it from hours.
+    private(set) var rules = SplitRules()
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
 
     /// When the shift started. Counts for everyone without their own start time.
@@ -144,6 +148,10 @@ final class TipPoolModel {
             if employee.totalMinutes == 0 {
                 let collected = tips > 0 ? " but collected \(money(tips))" : ""
                 questions.append("\(employee.name) worked 0 hours\(collected). They will get \(money(0)).")
+            }
+
+            if let role = rules.role(entry.roleID), role.isManager {
+                questions.append("\(employee.name) is a manager. In the US, managers and supervisors can't take money from a tip pool.")
             }
 
             // A wrong AM or PM makes a shift very long.
@@ -245,16 +253,45 @@ final class TipPoolModel {
         }
     }
 
-    /// Adds people from the saved names. Empty rows are filled first.
-    func addEmployees(named names: [String]) {
-        for name in names where !isInShift(name) {
-            if let index = employees.firstIndex(where: { !$0.hasInput }) {
-                employees[index].name = name
-            } else {
-                employees.append(EmployeeEntry(name: name))
-            }
-            result = nil
+    /// Results on screen were made with the old rules, so they are cleared.
+    func setRules(_ newRules: SplitRules) {
+        guard newRules != rules else { return }
+        rules = newRules
+        result = nil
+    }
+
+    /// Adds people from the saved names.
+    func addEmployees(_ members: [TeamMember]) {
+        for member in members {
+            add(EmployeeEntry(name: member.name, roleID: member.roleID))
         }
+    }
+
+    /// Adds everyone who is planned, with their times. People already in the list stay as they are.
+    func addShifts(_ shifts: [PlannedShift], team: [TeamMember]) {
+        if shiftStart == nil, let first = shifts.first {
+            setShiftStart(first.start)
+        }
+
+        for shift in shifts {
+            let member = team.first { $0.name.lowercased() == shift.name.lowercased() }
+            var entry = EmployeeEntry(name: shift.name, endTime: shift.end, roleID: member?.roleID)
+            entry.startTime = shift.start == shiftStart ? nil : shift.start
+            entry.fillHours(shiftStart: shiftStart)
+            add(entry)
+        }
+    }
+
+    /// Empty rows are filled first. Nobody is added twice.
+    private func add(_ entry: EmployeeEntry) {
+        guard !isInShift(entry.name) else { return }
+
+        if let index = employees.firstIndex(where: { !$0.hasInput }) {
+            employees[index] = entry
+        } else {
+            employees.append(entry)
+        }
+        result = nil
     }
 
     func isInShift(_ name: String) -> Bool {
@@ -278,13 +315,21 @@ final class TipPoolModel {
         (error as? TipError)?.message ?? "Something went wrong. Check the tips and hours, then try again."
     }
 
-    /// The line under the name: the working time, and the tips in Individual Tips.
+    /// The lines under the name: the role, the working time, and the tips in Individual Tips.
     func details(of entry: EmployeeEntry) -> String {
-        let time = workingTime(of: entry)
-        guard tipMode == .individual else { return time }
+        let role = rules.role(entry.roleID).map { $0.name + " · " } ?? ""
+        let time = role + workingTime(of: entry)
+        guard tipMode == .individual else { return time + shiftTimes(of: entry) }
 
-        guard let cents = try? InputParser.cents(from: entry.tips) else { return time + " · No tips yet" }
-        return time + " · " + money(cents) + " tips"
+        let cents = try? InputParser.cents(from: entry.tips)
+        let tips = cents.map { money($0) + " tips" } ?? "No tips yet"
+        return time + " · " + tips + shiftTimes(of: entry)
+    }
+
+    /// A second line with the start and end, or nothing when the hours were typed.
+    private func shiftTimes(of entry: EmployeeEntry) -> String {
+        guard let start = entry.startTime ?? shiftStart, let end = entry.endTime else { return "" }
+        return "\n\(start.text) – \(end.text)"
     }
 
     private func workingTime(of entry: EmployeeEntry) -> String {
@@ -293,10 +338,7 @@ final class TipPoolModel {
         }
 
         guard let employee = try? readEmployee(entry, number: 1) else { return "Check the hours" }
-        let worked = ResultFormatter.time(hours: employee.hours, minutes: employee.minutes)
-
-        guard let start = entry.startTime ?? shiftStart, let end = entry.endTime else { return worked }
-        return "\(start.text) – \(end.text) · \(worked)"
+        return ResultFormatter.time(hours: employee.hours, minutes: employee.minutes)
     }
 
     /// The typed name, or "Employee 2" while the name is blank.
@@ -318,7 +360,8 @@ final class TipPoolModel {
         Employee(
             name: displayName(of: entry, number: number),
             hours: try InputParser.hours(from: entry.hours),
-            minutes: try InputParser.wholeNumber(from: entry.minutes)
+            minutes: try InputParser.wholeNumber(from: entry.minutes),
+            role: rules.role(entry.roleID)?.name
         )
     }
 
@@ -354,7 +397,18 @@ final class TipPoolModel {
                 try readEmployee(entry, number: index + 1)
             }
             try checkMissingHours(staff)
-            let distribution = try TipCalculator.distribute(totalCents: cents, among: staff, currency: currency)
+
+            if rules.method == .percentages && rules.totalPercent != 100 {
+                throw TipError.rolePercentages(total: rules.totalPercent)
+            }
+
+            let distribution = try TipCalculator.distribute(
+                totalCents: cents,
+                among: staff,
+                currency: currency,
+                method: rules.method,
+                roles: employees.map { rules.role($0.roleID) }
+            )
 
             if !isConfirmed {
                 questions = try findQuestions(staff, totalCents: cents)

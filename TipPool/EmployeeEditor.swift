@@ -6,16 +6,18 @@ struct EmployeeEditor: View {
     let model: TipPoolModel
     let team: TeamStore
     let original: EmployeeEntry
+    let isPro: Bool
 
     @State private var entry: EmployeeEntry
     @State private var errorMessage: String?
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
 
-    init(model: TipPoolModel, team: TeamStore, entry: EmployeeEntry) {
+    init(model: TipPoolModel, team: TeamStore, entry: EmployeeEntry, isPro: Bool = false) {
         self.model = model
         self.team = team
         original = entry
+        self.isPro = isPro
         _entry = State(initialValue: entry)
     }
 
@@ -31,8 +33,13 @@ struct EmployeeEditor: View {
                         .onChange(of: entry.name) { _, newName in
                             entry.name = InputParser.nameOnly(newName)
                         }
-                    if !suggestedNames.isEmpty {
+                    if isPro && !suggestedNames.isEmpty {
                         nameButtons
+                    }
+
+                    if isPro && !model.rules.roles.isEmpty {
+                        label("Role")
+                        roleMenu
                     }
 
                     if model.tipMode == .individual {
@@ -41,14 +48,9 @@ struct EmployeeEditor: View {
                             .keyboardType(.decimalPad)
                     }
 
-                    label("Shift Start")
-                    TimeBox(title: "Shift Start", time: startTime, suggestion: ShiftTime(hour: 16), onPick: pickStart)
-                    Text(startHint)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.secondaryText)
-
-                    label("Shift End")
-                    EndTimeButtons(time: entry.endTime, onPick: pickEnd)
+                    if isPro {
+                        shiftTimes
+                    }
 
                     label("Working Time")
                     HStack(spacing: 12) {
@@ -104,8 +106,7 @@ struct EmployeeEditor: View {
             HStack(spacing: 8) {
                 ForEach(suggestedNames, id: \.self) { name in
                     Button(name) {
-                        entry.name = name
-                        isTyping = false
+                        choose(name)
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.darkGreen)
@@ -118,7 +119,34 @@ struct EmployeeEditor: View {
         }
     }
 
+    private func choose(_ name: String) {
+        isTyping = false
+        entry.name = name
+        entry.roleID = team.members.first { $0.name == name }?.roleID ?? entry.roleID
+    }
+
+    private var roleMenu: some View {
+        SettingsMenu(
+            title: "Role",
+            choices: [nil] + model.rules.roles.map { Optional($0.id) },
+            label: { model.rules.role($0)?.name ?? "No role" },
+            selection: $entry.roleID
+        )
+    }
+
     // MARK: - Working time
+
+    @ViewBuilder
+    private var shiftTimes: some View {
+        label("Shift Start")
+        TimeBox(title: "Shift Start", time: startTime, suggestion: ShiftTime(hour: 16), onPick: pickStart)
+        Text(startHint)
+            .font(.footnote)
+            .foregroundStyle(Theme.secondaryText)
+
+        label("Shift End")
+        EndTimeButtons(time: entry.endTime, onPick: pickEnd)
+    }
 
     private var startTime: ShiftTime? {
         entry.startTime ?? model.shiftStart
@@ -160,7 +188,9 @@ struct EmployeeEditor: View {
         do {
             try model.check(entry)
             model.save(entry)
-            team.add(entry.name)
+            if isPro {
+                team.add(entry.name, roleID: entry.roleID)
+            }
             dismiss()
         } catch {
             errorMessage = model.message(for: error)

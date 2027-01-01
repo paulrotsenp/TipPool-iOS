@@ -44,7 +44,7 @@ final class ShiftTests: XCTestCase {
         XCTAssertEqual(model.shiftStart, fourPM)
         XCTAssertEqual(model.employees[0].hours, "9")
         XCTAssertEqual(model.employees[0].minutes, "0")
-        XCTAssertEqual(model.details(of: model.employees[0]), "\(fourPM.text) – \(oneAM.text) · 9h 00m")
+        XCTAssertEqual(model.details(of: model.employees[0]), "9h 00m\n\(fourPM.text) – \(oneAM.text)")
 
         // Ben came in an hour later than everyone else.
         var ben = model.employees[1]
@@ -135,7 +135,7 @@ final class ShiftTests: XCTestCase {
         XCTAssertTrue(model.isInShift("ana"))
 
         // Two empty rows, then a new one. Ana is already there.
-        model.addEmployees(named: ["Ana", "Ben", "Cleo", "Dan"])
+        model.addEmployees(["Ana", "Ben", "Cleo", "Dan"].map { TeamMember(name: $0) })
         XCTAssertEqual(model.employees.map(\.name), ["Ben", "Cleo", "Ana ", "Dan"])
     }
 }

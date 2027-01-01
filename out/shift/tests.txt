@@ -1,4 +1,0 @@
-Test Case '-[TipPoolUITests.ShiftShots testShift]' passed (198.173 seconds).
-	 Executed 1 test, with 0 failures (0 unexpected) in 198.173 (198.186) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 198.173 (198.236) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 198.173 (198.240) seconds

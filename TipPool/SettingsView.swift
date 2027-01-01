@@ -1,7 +1,12 @@
+import StoreKit
 import SwiftUI
 
 struct SettingsView: View {
-    let savedSplitCount: Int
+    let pro: ProStore
+    let store: SavedSplitStore
+    let team: TeamStore
+    let rules: RulesStore
+    let schedule: ScheduleStore
     let canReset: Bool
     let onShowSavedSplits: () -> Void
     let onReset: () -> Void
@@ -11,12 +16,15 @@ struct SettingsView: View {
     @AppStorage("haptics") private var hasHaptics = true
     @State private var isAskingToClear = false
     @State private var isShowingEmail = false
+    @State private var isShowingPro = false
+    @State private var isManagingPro = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
                 appCard
+                proSection
                 calculatorSection
                 preferencesSection
                 supportSection
@@ -31,6 +39,8 @@ struct SettingsView: View {
         .solidTitleBar()
         .toolbar { ScreenTitle("Settings") }
         .clearAlert(isPresented: $isAskingToClear, onClear: onReset)
+        .sheet(isPresented: $isShowingPro) { ProView(pro: pro) }
+        .manageSubscriptionsSheet(isPresented: $isManagingPro)
         .alert("Email us", isPresented: $isShowingEmail) {
             Button("Copy Address") { UIPasteboard.general.string = AppLinks.supportEmail }
             Button("OK", role: .cancel) {}
@@ -62,10 +72,58 @@ struct SettingsView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var proSection: some View {
+        SettingsSection(title: "TipSera Pro") {
+            if !pro.isPro {
+                Button { isShowingPro = true } label: {
+                    SettingsRow(icon: "star.circle", title: "Get TipSera Pro")
+                }
+                SettingsDivider()
+            }
+
+            proRow(icon: "calendar", title: "Shift schedule") {
+                ScheduleView(schedule: schedule, team: team)
+            }
+            SettingsDivider()
+            proRow(icon: "slider.horizontal.3", title: "Split rules") {
+                RulesView(store: rules)
+            }
+            SettingsDivider()
+            proRow(icon: "doc.text", title: "Payday report") {
+                PaydayView(store: store)
+            }
+
+            if pro.isPro {
+                SettingsDivider()
+                Button { isManagingPro = true } label: {
+                    SettingsRow(icon: "creditcard", title: "Manage subscription")
+                }
+            }
+        }
+    }
+
+    /// Opens the screen with Pro, and the purchase screen without it.
+    @ViewBuilder
+    private func proRow(icon: String, title: String, @ViewBuilder screen: @escaping () -> some View) -> some View {
+        if pro.isPro {
+            NavigationLink(destination: screen) {
+                SettingsRow(icon: icon, title: title)
+            }
+        } else {
+            Button { isShowingPro = true } label: {
+                SettingsRow(icon: icon, title: title) {
+                    Image(systemName: "lock")
+                        .foregroundStyle(Theme.secondaryText)
+                        .accessibilityLabel("Needs TipSera Pro")
+                }
+            }
+        }
+    }
+
     private var calculatorSection: some View {
         SettingsSection(title: "Calculator") {
             Button(action: onShowSavedSplits) {
-                SettingsRow(icon: "bookmark", title: "Saved splits (\(savedSplitCount))")
+                SettingsRow(icon: "bookmark", title: "Saved splits (\(store.savedSplits.count))")
             }
             SettingsDivider()
             Button {
@@ -174,6 +232,15 @@ enum AppInfo {
 
 #Preview {
     NavigationStack {
-        SettingsView(savedSplitCount: 2, canReset: true, onShowSavedSplits: {}, onReset: {})
+        SettingsView(
+            pro: ProStore(),
+            store: SavedSplitStore(),
+            team: TeamStore(),
+            rules: RulesStore(),
+            schedule: ScheduleStore(),
+            canReset: true,
+            onShowSavedSplits: {},
+            onReset: {}
+        )
     }
 }
