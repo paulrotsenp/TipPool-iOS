@@ -1,0 +1,60 @@
+    "param_diag_MTE_enable" = 0;
+    "param_diag_MainThreadChecker_stopOnIssue" = 0;
+    "param_diag_MallocStackLogging_enableDuringAttach" = 0;
+    "param_diag_MallocStackLogging_enableForXPC" = 0;
+    "param_diag_allowLocationSimulation" = 1;
+    "param_diag_checker_mtc_enable" = 0;
+    "param_diag_checker_tpc_enable" = 1;
+    "param_diag_gpu_frameCapture_enable" = 3;
+    "param_diag_gpu_shaderValidation_enable" = 0;
+    "param_diag_gpu_validation_enable" = 1;
+    "param_diag_guardMalloc_enable" = 0;
+    "param_diag_memoryGraphOnResourceException" = 0;
+    "param_diag_queueDebugging_enable" = 0;
+    "param_diag_runtimeProfile_generate" = 0;
+    "param_diag_sanitizer_asan_enable" = 0;
+    "param_diag_sanitizer_mtasan_enable" = 0;
+    "param_diag_sanitizer_tsan_enable" = 0;
+    "param_diag_sanitizer_tsan_stopOnIssue" = 0;
+    "param_diag_sanitizer_ubsan_enable" = 0;
+    "param_diag_sanitizer_ubsan_stopOnIssue" = 0;
+    "param_diag_showNonLocalizedStrings" = 0;
+    "param_diag_viewDebugging_enabled" = 0;
+    "param_diag_viewDebugging_insertDylibOnLaunch" = 0;
+    "param_install_style" = 2;
+    "param_launcher_UID" = 2;
+    "param_launcher_allowDeviceSensorReplayData" = 0;
+    "param_launcher_kind" = 0;
+    "param_launcher_style" = 0;
+    "param_launcher_substyle" = 64;
+    "param_runnable_appExtensionHostRunMode" = 0;
+    "param_runnable_productType" = "com.apple.product-type.application";
+    "param_testing_launchedForTesting" = 1;
+    "param_testing_suppressSimulatorApp" = 1;
+    "param_testing_usingCLI" = 0;
+    "sdk_canonicalName" = "iphonesimulator27.2";
+    "sdk_osVersion" = "27.2";
+    "sdk_platformID" = 7;
+    "sdk_variant" = iphonesimulator;
+    "sdk_version_monotonic" = 24001118008000000;
+}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.01_17-25-42-+0000.xcresult
+
+2027-01-01 17:29:48.125 xcodebuild[6092:23416] [MT] IDETestOperationsObserverDebug: 244.850 elapsed -- Testing started completed.
+2027-01-01 17:29:48.176 xcodebuild[6092:23416] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 17:29:48.177 xcodebuild[6092:23416] [MT] IDETestOperationsObserverDebug: 244.870 sec, +244.870 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.01_17-25-42-+0000.xcresult
+
+Testing failed:
+	App installation failed: Unable to Install “TipSera”
+	Simulator device failed to install the application.
+	TipPool encountered an error (Failed to install or launch the test runner. (Underlying Error: App installation failed: Unable to Install “TipSera”. Please try again later. TipPool.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path "TipPool.app/TipPool". (Underlying Error: Unable to Install “TipSera”. Please try again later. TipPool.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path "TipPool.app/TipPool". (Underlying Error: TipPool.app is missing its bundle executable. Please check your build settings to make sure that a bundle executable is produced at the path "TipPool.app/TipPool".))))
+	TipPoolUITests-Runner encountered an error (Failed to install or launch the test runner. (Underlying Error: Simulator device failed to install the application. Missing bundle ID. (Underlying Error: Failed to get bundle ID from /Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Build/Products/Debug-iphonesimulator/TipPoolUITests-Runner.app. Missing bundle ID.)))
+
+** TEST EXECUTE FAILED **
+
+Testing started
