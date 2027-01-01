@@ -80,6 +80,14 @@ struct TipBreakdownView: View {
 
             ForEach(result.tipOuts, id: \.self) { tipOut in
                 tipOutLine(tipOut.name, tipOut.cents)
+
+                ForEach(tipOut.people, id: \.self) { person in
+                    let worked = ResultFormatter.time(hours: person.minutes / 60, minutes: person.minutes % 60)
+                    tipOutLine("\(person.name) · \(worked)", person.cents)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
+                        .padding(.leading, 14)
+                }
             }
 
             Divider()

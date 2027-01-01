@@ -7,7 +7,7 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 - Add and remove employees, with hours and minutes for each
 - Names are saved, so the next shift starts by choosing who worked
 - Pick start and end times and the app works out the hours, also past midnight
-- Optional tip out: bussers, bartenders or hosts get a percentage or an amount before the split
+- Optional tip out: bussers, bartenders or hosts get a percentage of food or liquor sales, or an amount, before the split
 - Switch between one pooled total and each person's own tips, which the app adds up
 - See each person's payout and percentage of the pool
 - Every penny is paid out: the payouts always add up to the amount entered

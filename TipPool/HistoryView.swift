@@ -31,6 +31,17 @@ struct HistoryView: View {
                         }
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+
+                        ForEach(tipOut.people, id: \.self) { person in
+                            HStack {
+                                Text(person.name)
+                                Spacer()
+                                Text(ResultFormatter.money(person.cents, split.result.currency))
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 14)
+                        }
                     }
 
                     ForEach(split.result.payouts) { payout in

@@ -12,6 +12,9 @@ struct EmployeeEntry: Identifiable, Equatable {
     var startTime: ShiftTime?
     var endTime: ShiftTime?
 
+    /// Set for a busser, bartender or host. Everyone else splits the tips.
+    var tipOutRoleID: UUID?
+
     var hasInput: Bool {
         [name, tips, hours, minutes].contains { !isBlank($0) }
     }
@@ -64,6 +67,8 @@ final class TipPoolModel {
 
     /// Who gets a share before the split by hours.
     private(set) var tipOutRoles: [TipOutRole] = []
+    private(set) var foodSales = ""
+    private(set) var liquorSales = ""
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
 
     /// When the shift started. Counts for everyone without their own start time.
@@ -97,7 +102,7 @@ final class TipPoolModel {
 
     /// True when Reset would clear something.
     var hasInput: Bool {
-        !isBlank(totalTips) || shiftStart != nil || employees.contains(where: \.hasInput)
+        !isBlank(totalTips) || !isBlank(foodSales) || !isBlank(liquorSales) || shiftStart != nil || employees.contains(where: \.hasInput)
     }
 
     /// The employees' tips added together, in cents. An empty box counts as zero,
@@ -155,7 +160,8 @@ final class TipPoolModel {
                 questions.append("\(employee.name) worked \(time). Check the start and end times.")
             }
 
-            if tipMode == .individual && tips == 0 {
+            // Someone with a tip out doesn't have to collect tips.
+            if tipMode == .individual && tips == 0 && entry.tipOutRoleID == nil {
                 questions.append(isBlank(entry.tips)
                     ? "\(employee.name) has no tips typed in, so they count as \(money(0))."
                     : "\(employee.name) collected \(money(0)) in tips.")
@@ -249,12 +255,14 @@ final class TipPoolModel {
     }
 
     /// Adds people from the saved names. Empty rows are filled first.
-    func addEmployees(named names: [String]) {
-        for name in names where !isInShift(name) {
+    func addEmployees(_ members: [TeamMember]) {
+        for member in members where !isInShift(member.name) {
+            let entry = EmployeeEntry(name: member.name, tipOutRoleID: member.tipOutRoleID)
+
             if let index = employees.firstIndex(where: { !$0.hasInput }) {
-                employees[index].name = name
+                employees[index] = entry
             } else {
-                employees.append(EmployeeEntry(name: name))
+                employees.append(entry)
             }
             result = nil
         }
@@ -272,18 +280,64 @@ final class TipPoolModel {
         result = nil
     }
 
-    /// Only the roles that are turned on.
-    private func tipOuts(from totalCents: Int) -> [TipOut] {
-        tipOutRoles.filter(\.isOn).map { TipOut(name: $0.name, cents: $0.cents(from: totalCents)) }
+    func setSales(food: String, liquor: String) {
+        guard food != foodSales || liquor != liquorSales else { return }
+        foodSales = food
+        liquorSales = liquor
+        result = nil
     }
 
-    /// What the Tip Out button shows, like $45.00, or the roles while there is no total.
+    private func readAmounts(tips: Int) throws -> ShiftAmounts {
+        ShiftAmounts(
+            tips: tips,
+            foodSales: isBlank(foodSales) ? nil : try InputParser.cents(from: foodSales),
+            liquorSales: isBlank(liquorSales) ? nil : try InputParser.cents(from: liquorSales)
+        )
+    }
+
+    /// The roles that are turned on. People with the same role share its amount by hours.
+    private func tipOuts(from tips: Int, staff: [Employee]) throws -> [TipOut] {
+        let amounts = try readAmounts(tips: tips)
+
+        return try tipOutRoles.filter(\.isOn).map { role in
+            let cents = try role.cents(from: amounts)
+            let people = zip(employees, staff).filter { $0.0.tipOutRoleID == role.id }.map(\.1)
+            let minutes = people.map(\.totalMinutes)
+
+            if !people.isEmpty && minutes.reduce(0, +) == 0 {
+                throw TipError.noTipOutHours(role: role.name)
+            }
+
+            let shares = TipCalculator.share(cents, byMinutes: minutes)
+            return TipOut(name: role.name, cents: cents, people: zip(people, shares).map { person, share in
+                TipOut.Share(name: person.name, minutes: person.totalMinutes, cents: share)
+            })
+        }
+    }
+
+    /// Someone whose role is off would get nothing, so the split stops.
+    private func checkTipOutRoles(_ staff: [Employee]) throws {
+        for (entry, employee) in zip(employees, staff) {
+            if let id = entry.tipOutRoleID, !tipOutRoles.contains(where: { $0.id == id && $0.isOn }) {
+                throw TipError.tipOutIsOff(name: employee.name)
+            }
+        }
+    }
+
+    func tipOutRole(_ id: UUID?) -> TipOutRole? {
+        tipOutRoles.first { $0.id == id }
+    }
+
+    /// What the Tip Out button shows, like $45.00, or the roles while a number is missing.
     var tipOutSummary: String {
         let roles = tipOutRoles.filter(\.isOn)
         if roles.isEmpty { return "None" }
 
-        guard let cents = try? totalCents() else { return roles.map(\.name).joined(separator: ", ") }
-        return money(tipOuts(from: cents).reduce(0) { $0 + $1.cents })
+        guard let amounts = try? readAmounts(tips: (try? totalCents()) ?? 0),
+              let cents = try? roles.map({ try $0.cents(from: amounts) })
+        else { return roles.map(\.name).joined(separator: ", ") }
+
+        return money(cents.reduce(0, +))
     }
 
     /// Changes the sign only. The amounts are not converted.
@@ -303,7 +357,8 @@ final class TipPoolModel {
 
     /// The line under the name: the working time, and the tips in Individual Tips.
     func details(of entry: EmployeeEntry) -> String {
-        let time = workingTime(of: entry)
+        let role = tipOutRole(entry.tipOutRoleID).map { $0.name + " · " } ?? ""
+        let time = role + workingTime(of: entry)
         guard tipMode == .individual else { return time + shiftTimes(of: entry) }
 
         let cents = try? InputParser.cents(from: entry.tips)
@@ -381,7 +436,15 @@ final class TipPoolModel {
                 try readEmployee(entry, number: index + 1)
             }
             try checkMissingHours(staff)
-            let distribution = try TipCalculator.distribute(totalCents: cents, among: staff, currency: currency, tipOuts: tipOuts(from: cents))
+            try checkTipOutRoles(staff)
+            try TipCalculator.checkWorkingTime(of: staff)
+
+            let distribution = try TipCalculator.distribute(
+                totalCents: cents,
+                among: zip(employees, staff).filter { $0.0.tipOutRoleID == nil }.map(\.1),
+                currency: currency,
+                tipOuts: tipOuts(from: cents, staff: staff)
+            )
 
             if !isConfirmed {
                 questions = try findQuestions(staff, totalCents: cents)
@@ -401,6 +464,8 @@ final class TipPoolModel {
     /// Clears what was typed. The chosen mode stays.
     func reset() {
         totalTips = ""
+        foodSales = ""
+        liquorSales = ""
         shiftStart = nil
         employees = [EmployeeEntry(), EmployeeEntry()]
         result = nil

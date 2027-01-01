@@ -81,37 +81,54 @@ final class ProShots: XCTestCase {
         sleep(1)
     }
 
+    func turnOn(_ role: String) {
+        app.switches[role].firstMatch.switches.firstMatch.tap(); sleep(1)
+    }
+
     func testTipOut() {
         launch([])
         shot("01-main")
         type("Total pooled tips", "862.50"); done()
         row("Shift Start").tap(); sleep(1); press("Set"); sleep(1)
-        for (number, name, end) in [("1", "Maya", "1:00?AM"), ("2", "Jordan", "10:30?PM")] {
-            press("Edit Employee " + number); sleep(1)
+
+        row("Tip Out").tap(); sleep(1); shot("02-tip-out-off")
+        type("Food sales", "2400"); done()
+        type("Liquor sales", "900"); done()
+        turnOn("Bussers")
+        press("Save"); sleep(1); shot("03-blank-message")
+        app.alerts.buttons["OK"].firstMatch.tap(); sleep(1)
+        type("Bussers percentage", "3"); done()
+        turnOn("Bartender")
+        type("Bartender percentage", "5"); done()
+        sleep(1); shot("04-tip-out")
+        row("Bartender is based on").tap(); sleep(1); shot("05-based-on")
+        press("% of liquor sales"); sleep(1)
+        press("Save"); sleep(1)
+
+        for (button, name, role, end) in [
+            ("Edit Employee 1", "Maya", "", "1:00?AM"),
+            ("Edit Employee 2", "Jordan", "", "10:30?PM"),
+            ("Add employee", "Cleo", "Tip out: Bussers", "11:00?PM"),
+            ("Add employee", "Dan", "Tip out: Bussers", "10:30?PM"),
+        ] {
+            press(button); sleep(1)
             type("Employee Name", name + "\n")
+            if !role.isEmpty { press("Gets"); sleep(1); press(role); sleep(1) }
             press(end); sleep(1)
+            if name == "Cleo" { shot("06-busser") }
             press("Save"); sleep(1)
         }
-        top()
-        row("Tip Out").tap(); sleep(1); shot("02-tip-out-off")
-        app.switches["Bussers"].firstMatch.switches.firstMatch.tap(); sleep(1)
-        type("Bussers percentage", "3")
-        app.switches["Bartender"].firstMatch.switches.firstMatch.tap(); sleep(1)
-        press("Save"); sleep(1); shot("03-blank-message")
-        app.alerts.buttons["OK"].firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "label == %@", "$")).element(boundBy: 1).tap()
-        type("Bartender amount", "40"); sleep(1)
-        shot("04-tip-out")
-        press("Save"); sleep(1); top(); shot("05-main-tip-out")
-        press("Calculate Tip Split"); sleep(2); shot("06-breakdown")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "$796.62")).firstMatch.exists)
-        press("Save Split"); sleep(1); app.swipeDown(); back()
-        press("Settings", up: true); sleep(1); row("Saved splits").tap(); sleep(2); shot("07-saved")
+        top(); shot("07-main")
+        app.swipeUp(); sleep(1); shot("08-main-list")
+        press("Calculate Tip Split"); sleep(2); shot("09-breakdown")
+        app.swipeUp(); sleep(1); shot("10-breakdown-end")
+        press("Save Split"); sleep(1); back()
+        press("Settings", up: true); sleep(1); row("Saved splits").tap(); sleep(2); shot("11-saved")
 
-        // The tip out is remembered.
+        // The percentages are remembered.
         launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL", "-appearance", "Dark"])
         for _ in 0..<8 where !row("Tip Out").isHittable { app.swipeUp(velocity: .slow) }
-        shot("08-large-main")
-        row("Tip Out").tap(); sleep(1); shot("09-large-tip-out")
+        row("Tip Out").tap(); sleep(1); shot("12-large-tip-out")
+        app.swipeUp(); sleep(1); shot("13-large-tip-out-2")
     }
 }

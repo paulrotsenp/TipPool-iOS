@@ -135,7 +135,7 @@ final class ShiftTests: XCTestCase {
         XCTAssertTrue(model.isInShift("ana"))
 
         // Two empty rows, then a new one. Ana is already there.
-        model.addEmployees(named: ["Ana", "Ben", "Cleo", "Dan"])
+        model.addEmployees(["Ana", "Ben", "Cleo", "Dan"].map { TeamMember(name: $0) })
         XCTAssertEqual(model.employees.map(\.name), ["Ben", "Cleo", "Ana ", "Dan"])
     }
 }

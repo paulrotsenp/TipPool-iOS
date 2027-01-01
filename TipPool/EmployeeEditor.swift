@@ -35,6 +35,16 @@ struct EmployeeEditor: View {
                         nameButtons
                     }
 
+                    if !roleChoices.isEmpty {
+                        label("Gets")
+                        SettingsMenu(
+                            title: "Gets",
+                            choices: [nil] + roleChoices.map { Optional($0) },
+                            label: { id in model.tipOutRole(id).map { "Tip out: \($0.name)" } ?? "A share by hours" },
+                            selection: $entry.tipOutRoleID
+                        )
+                    }
+
                     if model.tipMode == .individual {
                         label("Tips Collected")
                         input("0.00", label: "Tips Collected", text: $entry.tips)
@@ -104,8 +114,7 @@ struct EmployeeEditor: View {
             HStack(spacing: 8) {
                 ForEach(suggestedNames, id: \.self) { name in
                     Button(name) {
-                        entry.name = name
-                        isTyping = false
+                        choose(name)
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.darkGreen)
@@ -116,6 +125,19 @@ struct EmployeeEditor: View {
                 }
             }
         }
+    }
+
+    private func choose(_ name: String) {
+        isTyping = false
+        entry.name = name
+        entry.tipOutRoleID = team.members.first { $0.name == name }?.tipOutRoleID
+    }
+
+    // MARK: - Tip out
+
+    /// The roles that are on tonight, and the one this person already has.
+    private var roleChoices: [UUID] {
+        model.tipOutRoles.filter { $0.isOn || $0.id == entry.tipOutRoleID }.map(\.id)
     }
 
     // MARK: - Working time
@@ -160,7 +182,7 @@ struct EmployeeEditor: View {
         do {
             try model.check(entry)
             model.save(entry)
-            team.add(entry.name)
+            team.add(entry.name, tipOutRoleID: entry.tipOutRoleID)
             dismiss()
         } catch {
             errorMessage = model.message(for: error)

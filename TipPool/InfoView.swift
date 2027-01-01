@@ -62,7 +62,7 @@ struct HowToUseView: View {
             ),
             .init(
                 title: "Tip out (optional)",
-                text: "Tap Tip Out to give bussers, the bartender or a host their share first, as a percentage of the tips or an amount. The rest is split by hours. TipSera remembers it, so turn off anyone who isn't working tonight."
+                text: "Tap Tip Out to give bussers, the bartender or a host their share first, like 3% of the food sales. The rest is split by hours. If two bussers work, add both as employees and choose the tip out under Gets. They share it by hours. TipSera remembers the percentages, so turn off anyone who isn't working tonight."
             ),
             .init(
                 title: "Changing the currency",

@@ -15,6 +15,8 @@ struct TipOutEditor: View {
     }
 
     @State private var drafts: [Draft]
+    @State private var foodSales: String
+    @State private var liquorSales: String
     @State private var newName = ""
     @State private var errorMessage: String?
     @FocusState private var isTyping: Bool
@@ -29,11 +31,19 @@ struct TipOutEditor: View {
             Draft(role: role, text: role.value == 0 ? "" : InputParser.text(fromHundredths: role.value))
         }
         _drafts = State(initialValue: original)
+        _foodSales = State(initialValue: model.foodSales)
+        _liquorSales = State(initialValue: model.liquorSales)
     }
 
     var body: some View {
         NavigationStack {
             List {
+                Section("Tonight's sales") {
+                    salesRow("Food sales", text: $foodSales)
+                    salesRow("Liquor sales", text: $liquorSales)
+                }
+                .listRowBackground(Theme.card)
+
                 Section {
                     ForEach($drafts) { $draft in
                         row($draft)
@@ -50,7 +60,7 @@ struct TipOutEditor: View {
                             .disabled(trimmedName.isEmpty)
                     }
                 } footer: {
-                    Text("Turn on who gets a tip out tonight. Percentages are of the total tips. The rest is split by hours. Swipe left to delete a role.")
+                    Text("Turn on who gets a tip out tonight. It comes out of the tips, and the rest is split by hours. If two people share a role, add both as employees and TipSera splits it by their hours. Swipe left to delete a role.")
                 }
                 .listRowBackground(Theme.card)
             }
@@ -73,7 +83,7 @@ struct TipOutEditor: View {
                 }
             }
         }
-        .interactiveDismissDisabled(drafts != original)
+        .interactiveDismissDisabled(drafts != original || foodSales != model.foodSales || liquorSales != model.liquorSales)
     }
 
     private func row(_ draft: Binding<Draft>) -> some View {
@@ -86,33 +96,62 @@ struct TipOutEditor: View {
 
             if role.isOn {
                 HStack(spacing: 12) {
-                    Picker("Percentage or amount", selection: draft.role.kind) {
-                        Text("%").tag(TipOutKind.percent)
-                        Text(model.currency.symbol).tag(TipOutKind.amount)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 110)
-
-                    TextField(role.kind == .percent ? "Percentage" : "Amount", text: draft.text, prompt: Text("0"))
+                    TextField(role.name, text: draft.text, prompt: Text("0"))
                         .keyboardType(.decimalPad)
                         .focused($isTyping)
-                        .accessibilityLabel(role.kind == .percent ? "\(role.name) percentage" : "\(role.name) amount")
+                        .accessibilityLabel(role.kind == .amount ? "\(role.name) amount" : "\(role.name) percentage")
                         .inputBox()
+                        .frame(minWidth: 70)
 
-                    if role.kind == .percent, let amount = amount(of: draft.wrappedValue) {
-                        Text(amount)
-                            .foregroundStyle(Theme.secondaryText)
-                    }
+                    SettingsMenu(
+                        title: "\(role.name) is based on",
+                        choices: TipOutKind.allCases,
+                        label: \.label,
+                        selection: draft.role.kind
+                    )
+                    .layoutPriority(1)
+                }
+
+                if role.kind != .amount, let amount = amountText(of: draft.wrappedValue) {
+                    Text("\(role.name) get\(role.name.hasSuffix("s") ? "" : "s") \(amount)")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
         }
         .padding(.vertical, 4)
     }
 
-    /// What a percentage comes to tonight. Nil until both numbers are typed.
-    private func amount(of draft: Draft) -> String? {
-        guard let role = try? readRole(draft), let total = try? model.totalCents() else { return nil }
-        return model.money(role.cents(from: total))
+    private func salesRow(_ title: String, text: Binding<String>) -> some View {
+        HStack {
+            Text(title)
+            TextField(title, text: text, prompt: Text("0.00"))
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .focused($isTyping)
+        }
+    }
+
+    /// Nil while the box is blank or not a valid amount.
+    private func sales(_ text: String) -> Int? {
+        try? InputParser.cents(from: text)
+    }
+
+    /// What a percentage comes to tonight. Nil until the numbers it needs are typed.
+    private func amountText(of draft: Draft) -> String? {
+        let tips = try? model.totalCents()
+        if draft.role.kind == .tips && tips == nil { return nil }
+
+        let amounts = ShiftAmounts(tips: tips ?? 0, foodSales: sales(foodSales), liquorSales: sales(liquorSales))
+        guard let cents = try? readRole(draft).cents(from: amounts) else { return nil }
+        return model.money(cents)
+    }
+
+    /// Blank sales are fine until a role needs them.
+    private func checkSales() throws {
+        for text in [foodSales, liquorSales] where !text.trimmingCharacters(in: .whitespaces).isEmpty {
+            _ = try InputParser.cents(from: text)
+        }
     }
 
     private var trimmedName: String {
@@ -127,7 +166,7 @@ struct TipOutEditor: View {
             return
         }
 
-        drafts.append(Draft(role: TipOutRole(name: trimmedName, isOn: true), text: ""))
+        drafts.append(Draft(role: TipOutRole(name: trimmedName, kind: .allSales, isOn: true), text: ""))
         newName = ""
     }
 
@@ -143,7 +182,7 @@ struct TipOutEditor: View {
         }
 
         role.value = try InputParser.cents(from: draft.text)
-        if role.kind == .percent && role.value > 10_000 {
+        if role.kind != .amount && role.value > 10_000 {
             throw TipError.tipOutPercent(name: role.name)
         }
         return role
@@ -153,7 +192,10 @@ struct TipOutEditor: View {
         isTyping = false
 
         do {
-            store.save(try drafts.map(readRole))
+            let roles = try drafts.map(readRole)
+            try checkSales()
+            store.save(roles)
+            model.setSales(food: foodSales, liquor: liquorSales)
             dismiss()
         } catch {
             errorMessage = model.message(for: error)

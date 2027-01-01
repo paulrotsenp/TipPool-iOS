@@ -38,7 +38,13 @@ enum ResultFormatter {
     private static func tipOut(_ result: TipDistribution) -> String {
         guard !result.tipOuts.isEmpty else { return "" }
 
-        let lines = result.tipOuts.map { "\n\($0.name): \(money($0.cents, result.currency))" }
+        let lines = result.tipOuts.map { tipOut in
+            let people = tipOut.people.map { person in
+                let worked = time(hours: person.minutes / 60, minutes: person.minutes % 60)
+                return "\n- \(person.name): \(money(person.cents, result.currency)) (\(worked))"
+            }
+            return "\n\(tipOut.name): \(money(tipOut.cents, result.currency))" + people.joined()
+        }
         return "\n\nTip Out\n" + lines.joined() + "\n\nLeft to split: \(money(result.splitCents, result.currency))"
     }
 
