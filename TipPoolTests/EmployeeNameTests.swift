@@ -30,7 +30,7 @@ final class EmployeeNameTests: XCTestCase {
     func testNameBoxDropsNumbersWhileTyping() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: EmployeeEditor(model: TipPoolModel(), entry: EmployeeEntry()))
+        window.rootViewController = UIHostingController(rootView: EmployeeEditor(model: TipPoolModel(), team: TeamStore(), entry: EmployeeEntry()))
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
         try await Task.sleep(for: .seconds(1))
