@@ -1,60 +1,60 @@
-    t =    87.74s     Find the Target Application 'com.rotsen.tippool'
-    t =    87.78s     Check for interrupting elements affecting "TipSera" Application
-    t =    87.84s     Synthesize event
-    t =    88.33s     Wait for com.rotsen.tippool to idle
-    t =    88.79s Find the Button (First Match)
-    t =    89.94s     Find the Button (First Match) (retry 1)
-    t =    91.08s     Find the Button (First Match) (retry 2)
-    t =    91.21s Swipe up Target Application 'com.rotsen.tippool'
-    t =    91.21s     Wait for com.rotsen.tippool to idle
-    t =    91.21s     Find the Target Application 'com.rotsen.tippool'
-    t =    91.26s     Check for interrupting elements affecting "TipSera" Application
-    t =    91.30s     Synthesize event
-    t =    91.80s     Wait for com.rotsen.tippool to idle
-    t =    92.26s Find the Button (First Match)
-    t =    93.43s     Find the Button (First Match) (retry 1)
-    t =    94.88s     Find the Button (First Match) (retry 2)
-    t =    95.05s Swipe up Target Application 'com.rotsen.tippool'
-    t =    95.05s     Wait for com.rotsen.tippool to idle
-    t =    95.05s     Find the Target Application 'com.rotsen.tippool'
-    t =    95.09s     Check for interrupting elements affecting "TipSera" Application
-    t =    95.14s     Synthesize event
-    t =    95.63s     Wait for com.rotsen.tippool to idle
-    t =    96.12s Find the Button (First Match)
-    t =    97.57s     Find the Button (First Match) (retry 1)
-    t =    98.72s     Find the Button (First Match) (retry 2)
-    t =    98.87s Swipe up Target Application 'com.rotsen.tippool'
-    t =    98.87s     Wait for com.rotsen.tippool to idle
-    t =    98.88s     Find the Target Application 'com.rotsen.tippool'
-    t =    98.93s     Check for interrupting elements affecting "TipSera" Application
-    t =    98.98s     Synthesize event
-    t =    99.49s     Wait for com.rotsen.tippool to idle
-    t =    99.93s Tap Button (First Match)
-    t =    99.93s     Wait for com.rotsen.tippool to idle
-    t =    99.93s     Find the Button (First Match)
-    t =   101.15s         Find the Button (First Match) (retry 1)
-    t =   102.29s         Find the Button (First Match) (retry 2)
-    t =   102.55s Requesting snapshot of accessibility hierarchy for app with pid 7215
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ShiftShots.swift:39: error: -[TipPoolUITests.ShiftShots testShift] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label == "1:00 AM"'`, given input App element pid: 7215
-    t =   102.64s Tear Down
-Test Case '-[TipPoolUITests.ShiftShots testShift]' failed (103.021 seconds).
-Test Suite 'ShiftShots' failed at 2027-01-01 17:44:41.741.
-	 Executed 1 test, with 2 failures (0 unexpected) in 103.021 (103.027) seconds
-Test Suite 'TipPoolUITests.xctest' failed at 2027-01-01 17:44:41.744.
-	 Executed 1 test, with 2 failures (0 unexpected) in 103.021 (103.031) seconds
-Test Suite 'All tests' failed at 2027-01-01 17:44:41.745.
-	 Executed 1 test, with 2 failures (0 unexpected) in 103.021 (103.032) seconds
-2027-01-01 17:45:05.621 xcodebuild[4954:19476] [MT] IDETestOperationsObserverDebug: 170.951 elapsed -- Testing started completed.
-2027-01-01 17:45:05.621 xcodebuild[4954:19476] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2027-01-01 17:45:05.621 xcodebuild[4954:19476] [MT] IDETestOperationsObserverDebug: 170.951 sec, +170.951 sec -- end
+    t =   165.63s Terminate com.rotsen.tippool:9336
+    t =   172.71s Open com.rotsen.tippool
+    t =   172.72s     Launch com.rotsen.tippool
+2027-01-01 18:07:36.064 xcodebuild[5088:21307] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2027-01-01 18:07:36.065 xcodebuild[5088:21307] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   173.01s         Setting up automation session
+    t =   181.39s         Wait for com.rotsen.tippool to idle
+    t =   185.17s Waiting 5.0s for Button (First Match) to exist
+    t =   186.21s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   186.21s         Checking existence of `Button (First Match)`
+    t =   186.41s Find the Button (First Match)
+    t =   186.63s Swipe up Target Application 'com.rotsen.tippool'
+    t =   186.63s     Wait for com.rotsen.tippool to idle
+    t =   186.63s     Find the Target Application 'com.rotsen.tippool'
+    t =   186.71s     Check for interrupting elements affecting "TipSera" Application
+    t =   186.76s     Synthesize event
+    t =   187.28s     Wait for com.rotsen.tippool to idle
+    t =   189.24s Find the "pencil" Button
+    t =   189.48s Find the "pencil" Button
+    t =   189.72s Find the "pencil" Button
+    t =   189.91s Find the "pencil" Button
+    t =   190.05s Find the "pencil" Button
+    t =   190.21s Find the "pencil" Button
+    t =   190.41s Find the "pencil" Button
+    t =   190.57s Find the "pencil" Button
+    t =   190.78s Find the "pencil" Button
+    t =   190.97s Find the "pencil" Button
+    t =   191.18s Find the "pencil" Button
+    t =   191.32s Find the "pencil" Button
+    t =   191.49s Find the "pencil" Button
+    t =   191.60s Tap "pencil" Button
+    t =   191.60s     Wait for com.rotsen.tippool to idle
+    t =   191.61s     Find the "pencil" Button
+    t =   191.71s     Check for interrupting elements affecting "pencil" Button
+    t =   191.79s     Synthesize event
+    t =   192.14s     Wait for com.rotsen.tippool to idle
+    t =   193.65s Swipe up Target Application 'com.rotsen.tippool'
+    t =   193.65s     Wait for com.rotsen.tippool to idle
+    t =   193.66s     Find the Target Application 'com.rotsen.tippool'
+    t =   193.79s     Check for interrupting elements affecting "TipSera" Application
+    t =   193.91s     Synthesize event
+    t =   194.35s     Wait for com.rotsen.tippool to idle
+    t =   197.48s Tear Down
+Test Case '-[TipPoolUITests.ShiftShots testShift]' passed (198.173 seconds).
+Test Suite 'ShiftShots' passed at 2027-01-01 18:08:01.518.
+	 Executed 1 test, with 0 failures (0 unexpected) in 198.173 (198.186) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2027-01-01 18:08:01.568.
+	 Executed 1 test, with 0 failures (0 unexpected) in 198.173 (198.236) seconds
+Test Suite 'All tests' passed at 2027-01-01 18:08:01.570.
+	 Executed 1 test, with 0 failures (0 unexpected) in 198.173 (198.240) seconds
+2027-01-01 18:12:22.655 xcodebuild[5088:21307] [MT] IDETestOperationsObserverDebug: 494.865 elapsed -- Testing started completed.
+2027-01-01 18:12:22.658 xcodebuild[5088:21307] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 18:12:22.658 xcodebuild[5088:21307] [MT] IDETestOperationsObserverDebug: 494.871 sec, +494.871 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.01_17-42-14-+0000.xcresult
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.01_18-04-07-+0000.xcresult
 
-Failing tests:
-	ShiftShots.testShift()
-	ShiftShots.testShift()
-
-** TEST EXECUTE FAILED **
+** TEST EXECUTE SUCCEEDED **
 
 Testing started
