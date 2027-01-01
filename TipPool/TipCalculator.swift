@@ -21,9 +21,18 @@ struct TipDistribution: Hashable, Codable{
     let centsPerHour: Int
     let payouts: [Payout]
     let currency: Currency
+
+    /// Taken out of the total before the payouts.
+    var tipOuts: [TipOut] = []
+
+    /// What the employees split by hours.
+    var splitCents: Int {
+        totalCents - tipOuts.reduce(0) { $0 + $1.cents }
+    }
 }
 extension TipDistribution{
     // Splits saved before currencies existed were all in US dollars.
+    // Splits saved before tip outs existed had none.
     init(from decoder: Decoder) throws{
         let values = try decoder.container(keyedBy: CodingKeys.self)
         totalCents = try values.decode(Int.self, forKey: .totalCents)
@@ -31,6 +40,7 @@ extension TipDistribution{
         centsPerHour = try values.decode(Int.self, forKey: .centsPerHour)
         payouts = try values.decode([Payout].self, forKey: .payouts)
         currency = try values.decodeIfPresent(Currency.self, forKey: .currency) ?? .usd
+        tipOuts = try values.decodeIfPresent([TipOut].self, forKey: .tipOuts) ?? []
     }
 }
 enum TipError: Error, Equatable {
@@ -44,6 +54,12 @@ enum TipError: Error, Equatable {
     case decimalHours(typed: String, hours: Int, minutes: Int)
     case missingHours(names: [String])
     case missingStartTime
+    case missingTipOut(name: String)
+    case tipOutPercent(name: String)
+    case tipOutTooLarge(tipOut: String, tips: String)
+    case missingSales(kind: String, role: String)
+    case tipOutIsOff(name: String)
+    case noTipOutHours(role: String)
 
     var message: String {
         switch self {
@@ -67,53 +83,88 @@ enum TipError: Error, Equatable {
             return "Enter the hours of work for \(names.joined(separator: ", ")). If someone didn't work, type 0 or remove them."
         case .missingStartTime:
             return "Choose when the shift started, or type the hours."
+        case .missingTipOut(let name):
+            return "Type how much \(name) should get, or turn it off."
+        case .tipOutPercent(let name):
+            return "The percentage for \(name) can't be more than 100."
+        case .tipOutTooLarge(let tipOut, let tips):
+            return "The tip out is \(tipOut), but the tips are only \(tips). Check the sales and the percentages."
+        case .missingSales(let kind, let role):
+            return "Type the \(kind) sales in Tip Out. The share for \(role) is based on them."
+        case .tipOutIsOff(let name):
+            return "\(name) gets a tip out, but that role is turned off. Turn it on in Tip Out, or change what \(name) gets."
+        case .noTipOutHours(let role):
+            return "Enter the hours of at least one person for \(role)."
         }
     }
 }
 
 /// Splits a tip pool by time worked. Works in whole cents, so the payouts
-/// always add up to exactly the amount that was entered.
+/// and tip outs always add up to exactly the amount that was entered.
 enum TipCalculator {
     static let maximumCents = 100_000_000 // 1,000,000.00
     static let maximumMinutes = 24 * 60 // One day
 
-    static func distribute(totalCents: Int, among employees: [Employee], currency: Currency = .usd) throws -> TipDistribution {
+    static func distribute(
+        totalCents: Int,
+        among employees: [Employee],
+        currency: Currency = .usd,
+        tipOuts: [TipOut] = []
+    ) throws -> TipDistribution {
         guard (0...maximumCents).contains(totalCents) else { throw TipError.invalidTipAmount }
         try checkWorkingTime(of: employees)
 
         let totalMinutes = employees.reduce(0) { $0 + $1.totalMinutes }
         guard totalMinutes > 0 else { throw TipError.noWorkingTime }
 
-        // Round every share down, then hand the leftover pennies to the
-        // employees who lost the largest fraction. Ties go to whoever is
-        // listed first.
-        var shares = employees.map { totalCents * $0.totalMinutes / totalMinutes }
-        let remainders = employees.map { totalCents * $0.totalMinutes % totalMinutes }
-        let leftover = totalCents - shares.reduce(0, +)
-        let order = employees.indices.sorted {
-            remainders[$0] != remainders[$1] ? remainders[$0] > remainders[$1] : $0 < $1
+        // The tip out comes first. The employees split what is left.
+        let tipOutCents = tipOuts.reduce(0) { $0 + $1.cents }
+        let splitCents = totalCents - tipOutCents
+        guard splitCents >= 0 else {
+            throw TipError.tipOutTooLarge(
+                tipOut: ResultFormatter.money(tipOutCents, currency),
+                tips: ResultFormatter.money(totalCents, currency)
+            )
         }
-        for index in order.prefix(leftover) {
-            shares[index] += 1
-        }
+
+        let shares = share(splitCents, byMinutes: employees.map(\.totalMinutes))
 
         let payouts = employees.indices.map { index in
             Payout(
                 id: index,
                 employee: employees[index],
                 cents: shares[index],
-                percentHundredths: totalCents > 0
-                    ? roundedDivision(shares[index] * 10_000, by: totalCents)
+                percentHundredths: splitCents > 0
+                    ? roundedDivision(shares[index] * 10_000, by: splitCents)
                     : 0
             )
         }
         return TipDistribution(
             totalCents: totalCents,
             totalMinutes: totalMinutes,
-            centsPerHour: roundedDivision(totalCents * 60, by: totalMinutes),
+            centsPerHour: roundedDivision(splitCents * 60, by: totalMinutes),
             payouts: payouts,
-            currency: currency
+            currency: currency,
+            tipOuts: tipOuts
         )
+    }
+
+    /// Rounds every share down, then hands the leftover pennies to whoever lost
+    /// the largest fraction. Ties go to whoever is listed first.
+    static func share(_ cents: Int, byMinutes minutes: [Int]) -> [Int] {
+        let totalMinutes = minutes.reduce(0, +)
+        guard totalMinutes > 0 else { return minutes.map { _ in 0 } }
+
+        var shares = minutes.map { cents * $0 / totalMinutes }
+        let remainders = minutes.map { cents * $0 % totalMinutes }
+        let leftover = cents - shares.reduce(0, +)
+        let order = minutes.indices.sorted {
+            remainders[$0] != remainders[$1] ? remainders[$0] > remainders[$1] : $0 < $1
+        }
+        for index in order.prefix(leftover) {
+            shares[index] += 1
+        }
+        return shares
     }
 
     /// Nobody can work less than nothing or more than one day.

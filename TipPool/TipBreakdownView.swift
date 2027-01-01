@@ -14,6 +14,10 @@ struct TipBreakdownView: View {
             VStack(alignment: .leading, spacing: 14) {
                 totalCard
 
+                if !result.tipOuts.isEmpty {
+                    tipOutCard
+                }
+
                 Text("Employee Payouts")
                     .font(.title3.weight(.heavy))
                     .foregroundStyle(Theme.primaryText)
@@ -65,6 +69,42 @@ struct TipBreakdownView: View {
             )
         }
         .greenCard()
+    }
+
+    private var tipOutCard: some View {
+        VStack(spacing: 10) {
+            Text("Tip Out")
+                .font(.title3.weight(.heavy))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+
+            ForEach(result.tipOuts, id: \.self) { tipOut in
+                tipOutLine(tipOut.name, tipOut.cents)
+
+                ForEach(tipOut.people, id: \.self) { person in
+                    let worked = ResultFormatter.time(hours: person.minutes / 60, minutes: person.minutes % 60)
+                    tipOutLine("\(person.name) · \(worked)", person.cents)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
+                        .padding(.leading, 14)
+                }
+            }
+
+            Divider()
+            tipOutLine("Left to split", result.splitCents)
+                .fontWeight(.semibold)
+        }
+        .foregroundStyle(Theme.primaryText)
+        .card()
+    }
+
+    private func tipOutLine(_ name: String, _ cents: Int) -> some View {
+        HStack {
+            Text(name)
+            Spacer(minLength: 8)
+            Text(ResultFormatter.money(cents, result.currency))
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var buttons: some View {

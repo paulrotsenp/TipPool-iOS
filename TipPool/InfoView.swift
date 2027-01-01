@@ -61,6 +61,10 @@ struct HowToUseView: View {
                 text: "Send the results as a message, or save them on this iPhone. Find saved splits in Settings. Swipe left on one to delete it."
             ),
             .init(
+                title: "Tip out (optional)",
+                text: "Tap Tip Out to give bussers, the bartender or a host their share first, like 3% of the food sales. The rest is split by hours. If two bussers work, add both as employees and choose the tip out under Gets. They share it by hours. TipSera remembers the percentages, so turn off anyone who isn't working tonight."
+            ),
+            .init(
                 title: "Changing the currency",
                 text: "The currency in Settings changes only the sign. It doesn't convert amounts."
             ),

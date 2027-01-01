@@ -4,6 +4,9 @@ import Observation
 struct TeamMember: Codable, Identifiable, Hashable {
     let name: String
 
+    /// The tip out role, or nil for someone who splits the tips.
+    var tipOutRoleID: UUID?
+
     var id: String { name }
 }
 
@@ -13,46 +16,42 @@ final class TeamStore {
     private(set) var members: [TeamMember] = []
     var errorMessage: String?
 
-    private let fileURL: URL
+    private let file: JSONFile<[TeamMember]>
 
     init(fileURL: URL = URL.documentsDirectory.appending(path: "team.json")) {
-        self.fileURL = fileURL
-        load()
+        file = JSONFile(url: fileURL)
+        members = file.load() ?? []
     }
 
-    /// Blank names and names already in the list are skipped.
-    func add(_ text: String) {
+    /// Adds a new name. For a name already in the list, only the role is updated.
+    func add(_ text: String, tipOutRoleID: UUID? = nil) {
         let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, !contains(name) else { return }
+        guard !name.isEmpty else { return }
 
-        let sorted = (members + [TeamMember(name: name)]).sorted {
-            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        var updated = members
+        if let index = updated.firstIndex(where: { $0.name.lowercased() == name.lowercased() }) {
+            updated[index].tipOutRoleID = tipOutRoleID
+        } else {
+            updated.append(TeamMember(name: name, tipOutRoleID: tipOutRoleID))
+            updated.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         }
-        save(sorted, problem: "\(name) couldn't be added to your saved names. Your iPhone may be out of storage.")
+
+        if updated != members {
+            save(updated, problem: "\(name) couldn't be added to your saved names. Your iPhone may be out of storage.")
+        }
     }
 
     func delete(_ member: TeamMember) {
-        let remaining = members.filter { $0 != member }
-        save(remaining, problem: "\(member.name) couldn't be deleted. Please try again.")
-    }
-
-    private func contains(_ name: String) -> Bool {
-        members.contains { $0.name.lowercased() == name.lowercased() }
+        save(members.filter { $0.id != member.id }, problem: "\(member.name) couldn't be deleted. Please try again.")
     }
 
     // Write the list to the phone first, and change the screen only if that worked.
     private func save(_ newMembers: [TeamMember], problem: String) {
         do {
-            let data = try JSONEncoder().encode(newMembers)
-            try data.write(to: fileURL, options: .atomic)
+            try file.save(newMembers)
             members = newMembers
         } catch {
             errorMessage = problem
         }
-    }
-
-    private func load() {
-        guard let data = try? Data(contentsOf: fileURL) else { return }
-        members = (try? JSONDecoder().decode([TeamMember].self, from: data)) ?? []
     }
 }
