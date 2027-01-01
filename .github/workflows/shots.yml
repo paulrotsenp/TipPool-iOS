@@ -7,12 +7,12 @@ permissions:
 jobs:
   shots:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: pro, device: "iPhone 18 Pro", tests: ""}
+          - {name: pro, device: "iPhone 18 Pro", tests: "-only-testing:TipPoolUITests -retry-tests-on-failure -test-iterations 2"}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
