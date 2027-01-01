@@ -35,18 +35,20 @@ struct EmployeeEditor: View {
                         nameButtons
                     }
 
-                    if !model.rules.roles.isEmpty {
-                        label("Role")
-                        roleMenu
-                    }
-
                     if model.tipMode == .individual {
                         label("Tips Collected")
                         input("0.00", label: "Tips Collected", text: $entry.tips)
                             .keyboardType(.decimalPad)
                     }
 
-                    shiftTimes
+                    label("Shift Start")
+                    TimeBox(title: "Shift Start", time: startTime, suggestion: ShiftTime(hour: 16), onPick: pickStart)
+                    Text(startHint)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryText)
+
+                    label("Shift End")
+                    EndTimeButtons(time: entry.endTime, onPick: pickEnd)
 
                     label("Working Time")
                     HStack(spacing: 12) {
@@ -102,7 +104,8 @@ struct EmployeeEditor: View {
             HStack(spacing: 8) {
                 ForEach(suggestedNames, id: \.self) { name in
                     Button(name) {
-                        choose(name)
+                        entry.name = name
+                        isTyping = false
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.darkGreen)
@@ -115,34 +118,7 @@ struct EmployeeEditor: View {
         }
     }
 
-    private func choose(_ name: String) {
-        isTyping = false
-        entry.name = name
-        entry.roleID = team.members.first { $0.name == name }?.roleID ?? entry.roleID
-    }
-
-    private var roleMenu: some View {
-        SettingsMenu(
-            title: "Role",
-            choices: [nil] + model.rules.roles.map { Optional($0.id) },
-            label: { model.rules.role($0)?.name ?? "No role" },
-            selection: $entry.roleID
-        )
-    }
-
     // MARK: - Working time
-
-    @ViewBuilder
-    private var shiftTimes: some View {
-        label("Shift Start")
-        TimeBox(title: "Shift Start", time: startTime, suggestion: ShiftTime(hour: 16), onPick: pickStart)
-        Text(startHint)
-            .font(.footnote)
-            .foregroundStyle(Theme.secondaryText)
-
-        label("Shift End")
-        EndTimeButtons(time: entry.endTime, onPick: pickEnd)
-    }
 
     private var startTime: ShiftTime? {
         entry.startTime ?? model.shiftStart
@@ -184,7 +160,7 @@ struct EmployeeEditor: View {
         do {
             try model.check(entry)
             model.save(entry)
-            team.add(entry.name, roleID: entry.roleID)
+            team.add(entry.name)
             dismiss()
         } catch {
             errorMessage = model.message(for: error)

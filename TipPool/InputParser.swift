@@ -17,6 +17,16 @@ enum InputParser {
         return Int((amount * 100).rounded())
     }
 
+    /// The opposite of cents(from:), without zeros nobody typed. 250 becomes 2.5.
+    static func text(fromHundredths value: Int, decimalSeparator: String = Locale.current.decimalSeparator ?? ".") -> String {
+        let whole = "\(value / 100)"
+        let rest = value % 100
+
+        if rest == 0 { return whole }
+        if rest % 10 == 0 { return whole + decimalSeparator + "\(rest / 10)" }
+        return whole + decimalSeparator + (rest < 10 ? "0" : "") + "\(rest)"
+    }
+
     /// An empty box counts as zero.
     static func wholeNumber(from text: String) throws -> Int {
         let normalized = asciiDigits(text)

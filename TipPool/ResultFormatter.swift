@@ -29,10 +29,17 @@ enum ResultFormatter {
     static func shareMessage(_ result: TipDistribution) -> String {
         let lines = result.payouts.map { payout in
             let worked = time(hours: payout.employee.hours, minutes: payout.employee.minutes)
-            let role = payout.employee.role.map { $0 + ", " } ?? ""
-            return "\n\(payout.employee.name): \(money(payout.cents, result.currency)) (\(role)\(worked))"
+            return "\n\(payout.employee.name): \(money(payout.cents, result.currency)) (\(worked))"
         }
-        return "TipSera - Tip Distribution\n\n" + summary(result) + "\n\nEmployee Payouts\n" + lines.joined()
+        return "TipSera - Tip Distribution\n\n" + summary(result) + tipOut(result) + "\n\nEmployee Payouts\n" + lines.joined()
+    }
+
+    /// Empty when nobody got a tip out.
+    private static func tipOut(_ result: TipDistribution) -> String {
+        guard !result.tipOuts.isEmpty else { return "" }
+
+        let lines = result.tipOuts.map { "\n\($0.name): \(money($0.cents, result.currency))" }
+        return "\n\nTip Out\n" + lines.joined() + "\n\nLeft to split: \(money(result.splitCents, result.currency))"
     }
 
     private static func twoDigits(_ value: Int) -> String {

@@ -88,7 +88,7 @@ struct TeamPicker: View {
 
     private func addChosen() {
         // Keep the order of the list.
-        model.addEmployees(team.members.filter { chosen.contains($0.name) })
+        model.addEmployees(named: team.members.map(\.name).filter(chosen.contains))
         dismiss()
     }
 }

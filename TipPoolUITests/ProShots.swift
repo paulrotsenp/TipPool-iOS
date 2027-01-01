@@ -81,45 +81,37 @@ final class ProShots: XCTestCase {
         sleep(1)
     }
 
-    func addRole(_ name: String, _ points: String) {
-        press("Add role")
-        let field = box("Role name")
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap(); field.typeText(name + "\n")
-        row("Points per hour").tap(); sleep(1)
-        press(points); sleep(1)
-        if name == "Server" { shot("05-role") }
-        press("Save"); sleep(1)
-    }
-
-    func testRulesAndReport() {
+    func testTipOut() {
         launch([])
-        press("Settings", up: true); sleep(1); shot("01-settings")
-        press("Split rules"); sleep(1); shot("02-rules-empty")
-        addRole("Server", "10"); addRole("Busser", "5")
-        press("Percentages"); sleep(1); shot("06-rules-percent")
-        press("Points"); sleep(1); shot("07-rules")
-        back(); back()
-
+        shot("01-main")
         type("Total pooled tips", "862.50"); done()
         row("Shift Start").tap(); sleep(1); press("Set"); sleep(1)
-        for (number, name, role, end) in [("1", "Maya", "Server", "1:00?AM"), ("2", "Jordan", "Busser", "10:30?PM")] {
+        for (number, name, end) in [("1", "Maya", "1:00?AM"), ("2", "Jordan", "10:30?PM")] {
             press("Edit Employee " + number); sleep(1)
             type("Employee Name", name + "\n")
-            press("Role"); sleep(1); press(role); sleep(1)
             press(end); sleep(1)
-            if name == "Maya" { shot("08-editor") }
             press("Save"); sleep(1)
         }
-        top(); shot("09-main")
-        press("Calculate Tip Split"); sleep(2); shot("10-breakdown")
-        press("Save Split"); sleep(1); back()
-        press("Settings", up: true); sleep(1)
-        press("Tip report"); sleep(2); shot("11-report")
-        press("Share PDF"); sleep(4); shot("12-share")
+        top()
+        row("Tip Out").tap(); sleep(1); shot("02-tip-out-off")
+        app.switches["Bussers"].firstMatch.switches.firstMatch.tap(); sleep(1)
+        type("Bussers percentage", "3")
+        app.switches["Bartender"].firstMatch.switches.firstMatch.tap(); sleep(1)
+        press("Save"); sleep(1); shot("03-blank-message")
+        app.alerts.buttons["OK"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label == %@", "$")).element(boundBy: 1).tap()
+        type("Bartender amount", "40"); sleep(1)
+        shot("04-tip-out")
+        press("Save"); sleep(1); top(); shot("05-main-tip-out")
+        press("Calculate Tip Split"); sleep(2); shot("06-breakdown")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "$796.62")).firstMatch.exists)
+        press("Save Split"); sleep(1); app.swipeDown(); back()
+        press("Settings", up: true); sleep(1); row("Saved splits").tap(); sleep(2); shot("07-saved")
 
-        launch(["-appearance", "Dark"])
-        press("Settings", up: true); press("Tip report"); sleep(2); shot("13-report-dark"); back()
-        press("Split rules"); sleep(2); shot("14-rules-dark")
+        // The tip out is remembered.
+        launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL", "-appearance", "Dark"])
+        for _ in 0..<8 where !row("Tip Out").isHittable { app.swipeUp(velocity: .slow) }
+        shot("08-large-main")
+        row("Tip Out").tap(); sleep(1); shot("09-large-tip-out")
     }
 }

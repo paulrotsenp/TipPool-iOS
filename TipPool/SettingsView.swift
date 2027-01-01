@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    let store: SavedSplitStore
-    let rules: RulesStore
+    let savedSplitCount: Int
     let canReset: Bool
     let onShowSavedSplits: () -> Void
     let onReset: () -> Void
@@ -65,20 +64,8 @@ struct SettingsView: View {
 
     private var calculatorSection: some View {
         SettingsSection(title: "Calculator") {
-            NavigationLink {
-                RulesView(store: rules)
-            } label: {
-                SettingsRow(icon: "slider.horizontal.3", title: "Split rules")
-            }
-            SettingsDivider()
-            NavigationLink {
-                TipReportView(store: store)
-            } label: {
-                SettingsRow(icon: "doc.text", title: "Tip report")
-            }
-            SettingsDivider()
             Button(action: onShowSavedSplits) {
-                SettingsRow(icon: "bookmark", title: "Saved splits (\(store.savedSplits.count))")
+                SettingsRow(icon: "bookmark", title: "Saved splits (\(savedSplitCount))")
             }
             SettingsDivider()
             Button {
@@ -187,12 +174,6 @@ enum AppInfo {
 
 #Preview {
     NavigationStack {
-        SettingsView(
-            store: SavedSplitStore(),
-            rules: RulesStore(),
-            canReset: true,
-            onShowSavedSplits: {},
-            onReset: {}
-        )
+        SettingsView(savedSplitCount: 2, canReset: true, onShowSavedSplits: {}, onReset: {})
     }
 }

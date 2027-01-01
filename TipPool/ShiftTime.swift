@@ -1,7 +1,7 @@
 import Foundation
 
 /// A time on the clock, like 10:30 PM, without a date.
-struct ShiftTime: Codable, Hashable {
+struct ShiftTime: Hashable {
     /// Counted from midnight. 1:00 AM is 60.
     let minutes: Int
 

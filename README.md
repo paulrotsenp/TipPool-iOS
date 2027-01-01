@@ -5,16 +5,15 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 ## Features
 
 - Add and remove employees, with hours and minutes for each
+- Names are saved, so the next shift starts by choosing who worked
+- Pick start and end times and the app works out the hours, also past midnight
+- Optional tip out: bussers, bartenders or hosts get a percentage or an amount before the split
 - Switch between one pooled total and each person's own tips, which the app adds up
 - See each person's payout and percentage of the pool
 - Every penny is paid out: the payouts always add up to the amount entered
 - Checks for invalid amounts and times
 - Share the results as text, or save them on the phone
 - Settings for light or dark mode, currency sign and haptic feedback
-- Names are saved, so the next shift starts by choosing who worked
-- Pick start and end times and the app works out the hours, also past midnight
-- Split by role too, with points or percentages
-- A tip report for any dates, as a PDF or spreadsheet
 - Works offline and collects no data
 
 ## How the split works
@@ -22,8 +21,6 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 Amounts are kept as whole cents, never as decimals. Each share is rounded down, then the leftover pennies go one at a time to the people who lost the largest fraction. If two people tie, the penny goes to whoever is listed first.
 
 Example: $100.00 split among three people with equal hours is $33.34, $33.33 and $33.33.
-
-With points, each person's minutes are multiplied by the points of their role. With percentages, the pool is first divided among the roles that worked, then each part is split by hours.
 
 ## Code
 
@@ -39,8 +36,7 @@ With points, each person's minutes are multiplied by the points of their role. W
 | `TipBreakdownView.swift`, `PayoutCard.swift` | The results screen |
 | `ShiftTime.swift`, `TimeViews.swift` | Start and end times |
 | `TeamStore.swift`, `TeamPicker.swift` | Saved names |
-| `SplitRules.swift`, `RulesView.swift` | Roles, points and percentages |
-| `TipReport.swift`, `TipReportFiles.swift`, `TipReportView.swift`, `ShiftDay.swift` | The tip report and its PDF and spreadsheet |
+| `TipOut.swift`, `TipOutEditor.swift` | The tip out before the split |
 | `SavedSplitStore.swift`, `HistoryView.swift` | Saved splits |
 | `SettingsView.swift`, `SettingsRow.swift`, `InfoView.swift`, `Preferences.swift` | Settings |
 | `Theme.swift`, `SharedViews.swift` | Colors, buttons and small shared parts |

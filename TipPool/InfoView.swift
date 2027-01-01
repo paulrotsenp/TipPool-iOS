@@ -46,27 +46,23 @@ struct HowToUseView: View {
             ),
             .init(
                 title: "2. Add your employees",
-                text: "Tap Add, or the pencil next to a name. Type the name, hours and minutes. For 7.5 hours, type 7 hours and 30 minutes."
+                text: "Tap Add, or the pencil next to a name. Names are saved on this iPhone, so next time you can choose them from a list. Swipe left on a saved name to delete it."
             ),
             .init(
-                title: "3. Calculate",
+                title: "3. Enter the hours",
+                text: "Choose when the shift started, then tap when each person finished. A shift can end after midnight. You can also type the hours. For 7.5 hours, type 7 hours and 30 minutes."
+            ),
+            .init(
+                title: "4. Calculate",
                 text: "Tap Calculate Tip Split. Everyone gets a share that matches the time they worked, and every cent is paid out."
             ),
             .init(
-                title: "4. Share or save",
+                title: "5. Share or save",
                 text: "Send the results as a message, or save them on this iPhone. Find saved splits in Settings. Swipe left on one to delete it."
             ),
             .init(
-                title: "Saved names and shift times",
-                text: "Names are saved on this iPhone, so you can choose them from a list. Swipe left on one to delete it. Choose when the shift started, then tap when each person finished. A shift can end after midnight."
-            ),
-            .init(
-                title: "Split rules",
-                text: "Add your roles in Settings, then split by points or percentages. By hours, roles don't change the split."
-            ),
-            .init(
-                title: "Tip report",
-                text: "Save a split after every shift. The report in Settings adds them up for the dates you choose, as a PDF or spreadsheet. Cash tips nobody entered aren't included."
+                title: "Tip out (optional)",
+                text: "Tap Tip Out to give bussers, the bartender or a host their share first, as a percentage of the tips or an amount. The rest is split by hours. TipSera remembers it, so turn off anyone who isn't working tonight."
             ),
             .init(
                 title: "Changing the currency",
@@ -81,7 +77,7 @@ struct AboutView: View {
         InfoView(title: "About", paragraphs: [
             .init(
                 title: "TipSera \(AppInfo.version)",
-                text: "TipSera splits tips among a team by the time each person worked. Roles can count too."
+                text: "TipSera splits tips among a team by the time each person worked."
             ),
             .init(
                 title: "Fair to the cent",

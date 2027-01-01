@@ -5,13 +5,14 @@ struct ContentView: View {
     @State private var model = TipPoolModel()
     @State private var store = SavedSplitStore()
     @State private var team = TeamStore()
-    @State private var rules = RulesStore()
+    @State private var tipOut = TipOutStore()
     @State private var editedEmployee: EmployeeEntry?
     @State private var employeeToRemove: EmployeeEntry?
     @State private var shownResult: TipDistribution?
     @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
     @State private var isChoosingNames = false
+    @State private var isEditingTipOut = false
     @State private var isShowingSettings = false
     @AppStorage("currency") private var currency = Currency.usd
     @AppStorage("haptics") private var hasHaptics = true
@@ -28,6 +29,7 @@ struct ContentView: View {
                         isTyping = false
                         model.setTipMode(mode)
                     }
+                    tipOutButton
                     employeeList
                     calculateButton
                 }
@@ -59,8 +61,7 @@ struct ContentView: View {
             }
             .navigationDestination(isPresented: $isShowingSettings) {
                 SettingsView(
-                    store: store,
-                    rules: rules,
+                    savedSplitCount: store.savedSplits.count,
                     canReset: model.hasInput,
                     onShowSavedSplits: { isShowingHistory = true },
                     onReset: clearEverything
@@ -86,13 +87,16 @@ struct ContentView: View {
         .sheet(item: $editedEmployee) { employee in
             EmployeeEditor(model: model, team: team, entry: employee)
         }
+        .sheet(isPresented: $isEditingTipOut) {
+            TipOutEditor(model: model, store: tipOut)
+        }
         .sheet(isPresented: $isChoosingNames) {
             TeamPicker(model: model, team: team)
         }
         .sheet(isPresented: $isShowingHistory) {
             HistoryView(store: store)
         }
-        .onChange(of: rules.rules, initial: true) { model.setRules(rules.rules) }
+        .onChange(of: tipOut.roles, initial: true) { model.setTipOutRoles(tipOut.roles) }
         .onChange(of: currency, initial: true) { model.setCurrency(currency) }
         .sensoryFeedback(trigger: model.tipMode) { hasHaptics ? .selection : nil }
         .sensoryFeedback(trigger: shownResult) { _, new in hasHaptics && new != nil ? .success : nil }
@@ -100,6 +104,7 @@ struct ContentView: View {
         .sensoryFeedback(trigger: model.errorMessage) { _, new in hasHaptics && new != nil ? .error : nil }
         .messageAlert($model.errorMessage)
         .messageAlert($store.errorMessage, isActive: !isShowingHistory)
+        .messageAlert($tipOut.errorMessage, isActive: !isEditingTipOut)
         .messageAlert($team.errorMessage, isActive: !isChoosingNames && editedEmployee == nil)
     }
 
@@ -135,6 +140,32 @@ struct ContentView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Settings")
+    }
+
+    /// Optional, so it stays one small row.
+    private var tipOutButton: some View {
+        Button {
+            isTyping = false
+            isEditingTipOut = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.turn.up.right")
+                    .foregroundStyle(Theme.primaryGreen)
+                    .accessibilityHidden(true)
+                Text("Tip Out")
+                Spacer(minLength: 8)
+                Text(model.tipOutSummary)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
+            }
+            .inputBox()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var employeeList: some View {
