@@ -1,12 +1,53 @@
-2027-01-01 17:26:05.470 xcodebuild[6092:23416] [MT] IDELaunchReport: 1cf4c3ca6aae7c80:1cf4c3ca6a4e55c0:Launching TipPoolTests Finished with error: App installation failed: Unable to Install “TipSera”
-    SimCallingSelector = "installApplication:withOptions:installationInfo:error:";
-2027-01-01 17:26:05.471 xcodebuild[6092:23416] [MT] IDELaunchReport: 1cf4c3ca6aae7c80:1cf4c3ca6aae7c80: Finished with error: App installation failed: Unable to Install “TipSera”
-    SimCallingSelector = "installApplication:withOptions:installationInfo:error:";
-2027-01-01 17:26:09.650 xcodebuild[6092:23416] [MT] IDELaunchReport: 1cf4c3ca6a3dfa40:1cf4c3ca69fa80c0:Launching TipPoolUITests Finished with error: Simulator device failed to install the application.
-    FunctionName = "+[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]";
-    SimCallingSelector = "installApplication:withOptions:installationInfo:error:";
-    FunctionName = "+[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]";
-2027-01-01 17:26:09.653 xcodebuild[6092:23416] [MT] IDELaunchReport: 1cf4c3ca6a3dfa40:1cf4c3ca6a3dfa40: Finished with error: Simulator device failed to install the application.
-    FunctionName = "+[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]";
-    SimCallingSelector = "installApplication:withOptions:installationInfo:error:";
-    FunctionName = "+[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]";
+Test Case '-[TipPoolTests.EmployeeNameTests testKeepsRealNames]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testLimitsMarksAndSpaces]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testNameBoxDropsNumbersWhileTyping]' passed (8.382 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 8.390 (8.393) seconds
+Test Case '-[TipPoolTests.SavedSplitStoreTests testDamagedFileIsKeptWhenThereIsNoCopy]' passed (0.008 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testDamagedFileUsesTheSecondCopy]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testFailedSaveIsReported]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testSavedSplitsSurviveRestartAndDelete]' passed (0.004 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.018 (0.034) seconds
+Test Case '-[TipPoolTests.ShiftTests testAsksAboutVeryLongShifts]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.ShiftTests testChosenNamesFillEmptyRowsFirst]' passed (0.036 seconds).
+Test Case '-[TipPoolTests.ShiftTests testEveryTimeSurvivesTheTimePicker]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.ShiftTests testFailedSaveIsReported]' passed (0.003 seconds).
+Test Case '-[TipPoolTests.ShiftTests testNamesSurviveRestartAndDelete]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.ShiftTests testResetClearsTheStartTime]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.ShiftTests testShiftLength]' passed (0.042 seconds).
+Test Case '-[TipPoolTests.ShiftTests testTheFirstStartTimeCountsForEveryone]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.ShiftTests testTypedHoursReplaceTheTimes]' passed (0.001 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.094 (0.099) seconds
+Test Case '-[TipPoolTests.TipPoolTests testAsksAboutTheSameNameOnce]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforeCountingEmptyTipsAsZero]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforePayingNothingForZeroHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforeSplittingZeroTips]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksForBlankHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testChecksOneEmployeeBeforeSaving]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testCurrencyChangesTheSignOnly]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testExplainsDecimalHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testExplainsTheDollarSign]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testIndividualTipsAreAddedUpThenSplitByHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testIndividualTipsNeedAtLeastOneAmount]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testKnowsWhenThereIsSomethingToClear]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testLeftoverPenniesAreAllHandedOut]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testModelFlow]' passed (0.019 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testOnePersonCanWorkAtMostOneDay]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testReadsAmounts]' passed (0.082 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testRejectsBadInput]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSavingAnEmployee]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testShareMessage]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testShowsAmountsAndHours]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSomeoneWithNoHoursGetsNothing]' passed (0.075 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSplitsByTimeWorked]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSplitsSavedBeforeCurrenciesOpenAsDollars]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testZeroTips]' passed (0.001 seconds).
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.197 (0.246) seconds
+	 Executed 41 tests, with 0 failures (0 unexpected) in 8.699 (8.773) seconds
+	 Executed 41 tests, with 0 failures (0 unexpected) in 8.699 (9.168) seconds
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ShiftShots.swift:37: error: -[TipPoolUITests.ShiftShots testShift] : XCTAssertTrue failed - 1:00 AM
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ShiftShots.swift:39: error: -[TipPoolUITests.ShiftShots testShift] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate 'label == "1:00 AM"'`
+Test Case '-[TipPoolUITests.ShiftShots testShift]' failed (103.021 seconds).
+	 Executed 1 test, with 2 failures (0 unexpected) in 103.021 (103.027) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 103.021 (103.031) seconds
+	 Executed 1 test, with 2 failures (0 unexpected) in 103.021 (103.032) seconds

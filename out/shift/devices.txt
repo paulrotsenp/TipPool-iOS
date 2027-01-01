@@ -14,8 +14,6 @@
 -- iOS 27.1 --
     iPhone Duo (02705C03-0C87-48E3-9E18-DA670F27CAE9) (Shutdown) 
 -- iOS 27.2 --
-    iPhone Duo (76F23A9A-4125-41F1-BB30-303F85A79E46) (Shutdown) 
--- iOS 27.2 --
     iPhone 18 Pro Max (8032D466-0CD8-413E-84DF-4E303703E126) (Shutdown) 
     iPhone 17e (E0512A00-C77B-4564-9BF2-EE24E6EBFC23) (Shutdown) 
     iPhone Air (148FB4DA-67C9-427F-9871-08BCB3F2B4B4) (Shutdown) 
@@ -27,6 +25,8 @@
     iPad (A16) (6B8BB7FC-886A-41FC-BC7D-EA9DDDEAA624) (Shutdown) 
     iPhone 18 Pro (F852F897-E237-4900-A00E-504F5C61EED1) (Shutdown) 
     iPad Pro 11-inch (M5) (1EEB425B-5A57-400D-A945-61577C0AC32F) (Shutdown) 
+-- iOS 27.2 --
+    iPhone Duo (76F23A9A-4125-41F1-BB30-303F85A79E46) (Shutdown) 
 -- tvOS 27.0 --
     Apple TV 4K (3rd generation) (67F1BDD8-4B39-4312-A5A9-2E3BCDD7BB58) (Shutdown) 
     Apple TV 4K (3rd generation) (at 1080p) (B24E11EA-40FC-4107-AE39-3D4F7993D7F2) (Shutdown) 
