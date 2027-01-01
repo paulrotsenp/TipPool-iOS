@@ -92,7 +92,7 @@ extension View {
             Button("Cancel", role: .cancel) {}
             Button("Clear", role: .destructive, action: onClear)
         } message: {
-            Text("This clears the tips, names and hours. Your saved splits stay.")
+            Text("This clears the tips, names and hours. Your saved splits and saved names stay.")
         }
     }
 }

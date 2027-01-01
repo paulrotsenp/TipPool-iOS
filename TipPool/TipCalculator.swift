@@ -43,6 +43,7 @@ enum TipError: Error, Equatable {
     case tooManyHours(names: [String])
     case decimalHours(typed: String, hours: Int, minutes: Int)
     case missingHours(names: [String])
+    case missingStartTime
 
     var message: String {
         switch self {
@@ -64,6 +65,8 @@ enum TipError: Error, Equatable {
             return "Type \(typed) hours as \(hours) hours and \(minutes) minutes."
         case .missingHours(let names):
             return "Enter the hours of work for \(names.joined(separator: ", ")). If someone didn't work, type 0 or remove them."
+        case .missingStartTime:
+            return "Choose when the shift started, or type the hours."
         }
     }
 }

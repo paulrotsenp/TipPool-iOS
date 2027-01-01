@@ -8,8 +8,39 @@ struct EmployeeEntry: Identifiable, Equatable {
     var hours = ""
     var minutes = ""
 
+    /// Only for someone who started at a different time than everyone else.
+    var startTime: ShiftTime?
+    var endTime: ShiftTime?
+
     var hasInput: Bool {
         [name, tips, hours, minutes].contains { !isBlank($0) }
+    }
+
+    /// Fills in the hours and minutes once the start and the end are both known.
+    mutating func fillHours(shiftStart: ShiftTime?) {
+        guard let start = startTime ?? shiftStart, let end = endTime else { return }
+
+        let worked = start.minutesUntil(end)
+        hours = String(worked / 60)
+        minutes = String(worked % 60)
+    }
+
+    // Typed hours replace the start and end times.
+    mutating func typeHours(_ text: String) {
+        guard text != hours else { return }
+        hours = text
+        clearTimes()
+    }
+
+    mutating func typeMinutes(_ text: String) {
+        guard text != minutes else { return }
+        minutes = text
+        clearTimes()
+    }
+
+    private mutating func clearTimes() {
+        startTime = nil
+        endTime = nil
     }
 }
 
@@ -31,6 +62,9 @@ final class TipPoolModel {
     private(set) var currency = Currency.usd
     private(set) var totalTips = ""
     private(set) var employees = [EmployeeEntry(), EmployeeEntry()]
+
+    /// When the shift started. Counts for everyone without their own start time.
+    private(set) var shiftStart: ShiftTime?
     private(set) var result: TipDistribution?
     var errorMessage: String?
 
@@ -60,7 +94,7 @@ final class TipPoolModel {
 
     /// True when Reset would clear something.
     var hasInput: Bool {
-        !isBlank(totalTips) || employees.contains(where: \.hasInput)
+        !isBlank(totalTips) || shiftStart != nil || employees.contains(where: \.hasInput)
     }
 
     /// The employees' tips added together, in cents. An empty box counts as zero,
@@ -112,6 +146,12 @@ final class TipPoolModel {
                 questions.append("\(employee.name) worked 0 hours\(collected). They will get \(money(0)).")
             }
 
+            // A wrong AM or PM makes a shift very long.
+            if entry.endTime != nil && employee.totalMinutes > 16 * 60 {
+                let time = ResultFormatter.time(hours: employee.hours, minutes: employee.minutes)
+                questions.append("\(employee.name) worked \(time). Check the start and end times.")
+            }
+
             if tipMode == .individual && tips == 0 {
                 questions.append(isBlank(entry.tips)
                     ? "\(employee.name) has no tips typed in, so they count as \(money(0))."
@@ -159,12 +199,28 @@ final class TipPoolModel {
             _ = try InputParser.cents(from: entry.tips)
         }
 
+        if entry.endTime != nil && entry.startTime == nil && shiftStart == nil {
+            throw TipError.missingStartTime
+        }
+
         let employee = try readEmployee(entry, number: number(of: entry))
         try TipCalculator.checkWorkingTime(of: [employee])
     }
 
     /// Updates the employee, or adds them if they are new.
-    func save(_ entry: EmployeeEntry) {
+    func save(_ edited: EmployeeEntry) {
+        var entry = edited
+
+        // The first start time that is chosen counts for everyone.
+        if let start = entry.startTime, shiftStart == nil {
+            setShiftStart(start)
+        }
+
+        // Someone who starts with everyone else follows the shared time.
+        if entry.startTime == shiftStart {
+            entry.startTime = nil
+        }
+
         guard let index = employees.firstIndex(where: { $0.id == entry.id }) else {
             employees.append(entry)
             result = nil
@@ -175,6 +231,35 @@ final class TipPoolModel {
         if employees[index] != entry {
             employees[index] = entry
             result = nil
+        }
+    }
+
+    /// Works out the hours again for everyone who uses the shared start time.
+    func setShiftStart(_ time: ShiftTime) {
+        guard time != shiftStart else { return }
+        shiftStart = time
+        result = nil
+
+        for index in employees.indices {
+            employees[index].fillHours(shiftStart: time)
+        }
+    }
+
+    /// Adds people from the saved names. Empty rows are filled first.
+    func addEmployees(named names: [String]) {
+        for name in names where !isInShift(name) {
+            if let index = employees.firstIndex(where: { !$0.hasInput }) {
+                employees[index].name = name
+            } else {
+                employees.append(EmployeeEntry(name: name))
+            }
+            result = nil
+        }
+    }
+
+    func isInShift(_ name: String) -> Bool {
+        employees.contains {
+            $0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == name.lowercased()
         }
     }
 
@@ -196,10 +281,17 @@ final class TipPoolModel {
     /// The line under the name: the working time, and the tips in Individual Tips.
     func details(of entry: EmployeeEntry) -> String {
         let time = workingTime(of: entry)
-        guard tipMode == .individual else { return time }
+        guard tipMode == .individual else { return time + shiftTimes(of: entry) }
 
-        guard let cents = try? InputParser.cents(from: entry.tips) else { return time + " · No tips yet" }
-        return time + " · " + money(cents) + " tips"
+        let cents = try? InputParser.cents(from: entry.tips)
+        let tips = cents.map { money($0) + " tips" } ?? "No tips yet"
+        return time + " · " + tips + shiftTimes(of: entry)
+    }
+
+    /// A second line with the start and end, or nothing when the hours were typed.
+    private func shiftTimes(of entry: EmployeeEntry) -> String {
+        guard let start = entry.startTime ?? shiftStart, let end = entry.endTime else { return "" }
+        return "\n\(start.text) – \(end.text)"
     }
 
     private func workingTime(of entry: EmployeeEntry) -> String {
@@ -283,6 +375,7 @@ final class TipPoolModel {
     /// Clears what was typed. The chosen mode stays.
     func reset() {
         totalTips = ""
+        shiftStart = nil
         employees = [EmployeeEntry(), EmployeeEntry()]
         result = nil
         questions = []
