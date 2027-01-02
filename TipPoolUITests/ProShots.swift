@@ -86,42 +86,38 @@ final class ProShots: XCTestCase {
     }
 
     func testMyTips() {
-        app.launchEnvironment["DUMP"] = folder + "/pending.txt"
         launch([])
         let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        shot("01-main")
-        press("My Tips"); sleep(1); shot("02-empty")
-
-        // The reminder, set a few minutes from now.
-        row("Reminder").tap(); sleep(1); shot("03-reminder-off")
+        press("My Tips"); sleep(1)
+        row("Reminder").tap(); sleep(1)
         app.switches["Remind me to log my tips"].firstMatch.switches.firstMatch.tap(); sleep(2)
         let allow = phone.buttons["Allow"].firstMatch
-        if allow.waitForExistence(timeout: 120) { shot("04-permission"); allow.tap() }
-        sleep(1); shot("05-reminder-on")
-        app.datePickers.firstMatch.buttons.firstMatch.tap(); sleep(1); shot("06-time")
-        let soon = Date().addingTimeInterval(240)
-        let parts = DateFormatter(); parts.locale = Locale(identifier: "en_US")
-        for (index, format) in ["h", "mm", "a"].enumerated() {
-            parts.dateFormat = format
-            let wheel = app.pickerWheels.element(boundBy: index)
-            XCTAssertTrue(wheel.exists, format)
-            if wheel.exists { wheel.adjust(toPickerWheelValue: parts.string(from: soon)) }
+        if allow.waitForExistence(timeout: 120) { allow.tap() }
+        sleep(1)
+
+        // Tap one reminder while the app is in the background, and one after it was closed.
+        for isClosed in [false, true] {
+            app.datePickers.firstMatch.buttons.firstMatch.tap(); sleep(1)
+            let soon = Date().addingTimeInterval(200)
+            let parts = DateFormatter(); parts.locale = Locale(identifier: "en_US")
+            for (index, format) in ["h", "mm", "a"].enumerated() {
+                parts.dateFormat = format
+                app.pickerWheels.element(boundBy: index).adjust(toPickerWheelValue: parts.string(from: soon))
+            }
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(3)
+            shot(isClosed ? "04-set-again" : "01-reminder-set")
+            if isClosed { app.terminate() } else { XCUIDevice.shared.press(.home) }
+
+            let notice = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
+            XCTAssertTrue(notice.waitForExistence(timeout: 280), "reminder, closed \(isClosed)")
+            shot(isClosed ? "05-notice-closed" : "02-notice")
+            if notice.exists { notice.tap() }
+            sleep(6); shot(isClosed ? "06-opened" : "03-opened")
+            XCTAssertTrue(app.textFields["Took home"].waitForExistence(timeout: 10), "My Tips, closed \(isClosed)")
+            XCTAssertFalse(app.switches["Remind me to log my tips"].exists)
+            if !isClosed { row("Reminder").tap(); sleep(1) }
         }
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(3)
-        shot("07-reminder-set")
-        XCUIDevice.shared.press(.home); sleep(2)
-        let notice = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
-        let found = notice.waitForExistence(timeout: 300)
-        try? "\(Date()) found \(found)".write(toFile: folder + "/found.txt", atomically: true, encoding: .utf8)
-        shot("08-notice")
-        if !found {
-            phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0)).press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
-            sleep(3); shot("08b-center")
-            try? phone.debugDescription.write(toFile: folder + "/tree.txt", atomically: true, encoding: .utf8)
-        }
-        XCTAssertTrue(found)
-        if notice.exists { notice.tap() }
-        sleep(5); shot("09-after-tap")
-        XCTAssertTrue(app.textFields["Took home"].waitForExistence(timeout: 10))
+        type("Took home", "55.25"); done()
+        app.buttons["Add to My Tips"].firstMatch.tap(); sleep(1); shot("07-added")
     }
 }

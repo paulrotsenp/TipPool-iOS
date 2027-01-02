@@ -107,7 +107,7 @@ struct ContentView: View {
         }
         .onChange(of: myTips.tips, initial: true) { reminders.skip(Set(myTips.tips.map(\.day))) }
         .onChange(of: scenePhase) { if scenePhase == .active { reminders.refresh() } }
-        .onChange(of: reminders.wasTapped, initial: true) { openMyTips() }
+        .onChange(of: reminders.tapCount, initial: true) { openMyTips() }
         .onChange(of: tipOut.roles, initial: true) { model.setTipOutRoles(tipOut.roles) }
         .onChange(of: currency, initial: true) { model.setCurrency(currency) }
         .sensoryFeedback(trigger: model.tipMode) { hasHaptics ? .selection : nil }
@@ -293,10 +293,7 @@ struct ContentView: View {
 
     /// A tapped reminder opens My Tips. The results stay open, because they have their own button for it.
     private func openMyTips() {
-        guard reminders.wasTapped else { return }
-        reminders.wasTapped = false
-
-        if shownResult == nil {
+        if reminders.tapCount > 0 && shownResult == nil {
             isShowingSettings = false
             isShowingMyTips = true
         }

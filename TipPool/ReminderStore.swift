@@ -9,8 +9,8 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
     /// True when notifications for TipSera are turned off in the iPhone's settings.
     private(set) var isBlocked = false
 
-    /// Set when someone taps a reminder, so the app can open My Tips.
-    var wasTapped = false
+    /// Goes up when someone taps a reminder, so the app can open My Tips.
+    private(set) var tapCount = 0
 
     private var loggedDays: Set<Day> = []
     private var planning: Task<Void, Never>?
@@ -69,24 +69,14 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
             content.sound = .default
 
             // A new identifier each time, so removing the old plan can't touch this one.
-            do { try await center.add(UNNotificationRequest(
+            try? await center.add(UNNotificationRequest(
                 identifier: UUID().uuidString,
                 content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: reminder.time(for: shift), repeats: false)
             ))
-            } catch { debug("add failed \(error)") }
         }
 
-        let list = await center.pendingNotificationRequests()
-        let first = list.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.sorted().prefix(2)
-        debug("on \(reminder.isOn) minutes \(reminder.minutes) plan \(reminder.nextShifts(after: Date(), skipping: loggedDays).count) old \(old.count) pending \(list.count) first \(Array(first))")
         isBlocked = await center.notificationSettings().authorizationStatus == .denied
-    }
-
-    private func debug(_ text: String) {
-        guard let path = ProcessInfo.processInfo.environment["DUMP"] else { return }
-        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
-        try? (old + "\(Date()) \(text)\n").write(toFile: path, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Called by the iPhone
@@ -97,7 +87,7 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         DispatchQueue.main.async {
-            self.wasTapped = true
+            self.tapCount += 1
             completionHandler()
         }
     }

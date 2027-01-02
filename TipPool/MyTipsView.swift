@@ -9,6 +9,7 @@ struct MyTipsView: View {
     @State private var date = Day.ofShift().date
     @State private var amount = ""
     @State private var typingMistake: String?
+    @State private var isShowingReminder = false
     @FocusState private var isTyping: Bool
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -40,10 +41,15 @@ struct MyTipsView: View {
             .listRowBackground(Theme.card)
 
             Section {
-                NavigationLink {
-                    ReminderView(store: reminders)
+                Button {
+                    isShowingReminder = true
                 } label: {
-                    LabeledContent("Reminder", value: reminders.reminder.summary)
+                    HStack {
+                        LabeledContent("Reminder", value: reminders.reminder.summary)
+                        SettingsArrow()
+                    }
+                    .foregroundStyle(Theme.primaryText)
+                    .contentShape(Rectangle())
                 }
             }
             .listRowBackground(Theme.card)
@@ -75,6 +81,11 @@ struct MyTipsView: View {
             }
         }
         .messageAlert($typingMistake)
+        .navigationDestination(isPresented: $isShowingReminder) {
+            ReminderView(store: reminders)
+        }
+        // A tapped reminder comes back to this list.
+        .onChange(of: reminders.tapCount) { isShowingReminder = false }
     }
 
     private func header(of month: MyTipsMonth) -> some View {
