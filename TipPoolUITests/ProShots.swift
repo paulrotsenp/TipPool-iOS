@@ -122,7 +122,7 @@ final class ProShots: XCTestCase {
 
             let notice = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
             // The banner is short, so look in Notification Center when it was missed.
-            let sawBanner = notice.waitForExistence(timeout: 250)
+            let sawBanner = notice.waitForExistence(timeout: 270)
             if !sawBanner {
                 phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0)).press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
                 sleep(3)

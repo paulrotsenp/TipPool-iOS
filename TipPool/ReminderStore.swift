@@ -64,29 +64,73 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
         planning = Task { @MainActor in
             await previous?.value
             await plan()
+            if !Task.isCancelled {
+                let first = { await self.center.pendingNotificationRequests().compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.sorted() }
+                let now = await first()
+                debugLog("plan on \(reminder.isOn) minutes \(reminder.minutes) pending \(now.count) first \(now.first?.description ?? "-")")
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    let later = await first()
+                    debugLog("  2s later pending \(later.count) first \(later.first?.description ?? "-")")
+                }
+            }
         }
     }
 
     @MainActor
     private func plan() async {
-        let old = await center.pendingNotificationRequests().map(\.identifier)
-        center.removePendingNotificationRequests(withIdentifiers: old)
+        let status = await center.notificationSettings().authorizationStatus
+        isBlocked = status == .denied
+        guard status == .authorized else { return }
 
-        for shift in reminder.nextShifts(after: Date(), skipping: loggedDays) where !Task.isCancelled {
-            let content = UNMutableNotificationContent()
-            content.title = "Log your tips"
-            content.body = "How much did you take home? Add it to My Tips."
-            content.sound = .default
+        let wanted = Dictionary(
+            uniqueKeysWithValues: reminder.nextShifts(after: Date(), skipping: loggedDays).map { shift in
+                (identifier(of: shift), shift)
+            }
+        )
 
-            // A new identifier each time, so removing the old plan can't touch this one.
-            try? await center.add(UNNotificationRequest(
-                identifier: UUID().uuidString,
-                content: content,
-                trigger: UNCalendarNotificationTrigger(dateMatching: reminder.time(for: shift), repeats: false)
-            ))
+        // The iPhone can lose a notification that is added while it still removes others.
+        // So wait for the old ones to go, and check the list again after adding.
+        for _ in 0..<5 where !Task.isCancelled {
+            let planned = await plannedIdentifiers()
+            let old = planned.subtracting(wanted.keys)
+            let missing = wanted.filter { !planned.contains($0.key) }
+            if old.isEmpty && missing.isEmpty { return }
+
+            if !old.isEmpty {
+                center.removePendingNotificationRequests(withIdentifiers: Array(old))
+                await waitUntilRemoved(old)
+            }
+            for (identifier, shift) in missing where !Task.isCancelled {
+                try? await center.add(request(identifier, for: shift))
+            }
         }
+    }
 
-        isBlocked = await center.notificationSettings().authorizationStatus == .denied
+    private func plannedIdentifiers() async -> Set<String> {
+        Set(await center.pendingNotificationRequests().map(\.identifier))
+    }
+
+    private func waitUntilRemoved(_ old: Set<String>) async {
+        for _ in 0..<40 {
+            if await plannedIdentifiers().isDisjoint(with: old) { return }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    /// Includes the time, so a reminder that didn't change can stay.
+    private func identifier(of shift: Day) -> String {
+        "tips-\(shift.year)-\(shift.month)-\(shift.day)-at-\(reminder.minutes)"
+    }
+
+    private func request(_ identifier: String, for shift: Day) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = "Log your tips"
+        content.body = "How much did you take home? Add it to My Tips."
+        content.sound = .default
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: reminder.time(for: shift), repeats: false)
+        return UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
     }
 
     // MARK: - Called by the iPhone
