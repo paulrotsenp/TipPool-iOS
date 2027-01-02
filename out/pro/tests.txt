@@ -1,0 +1,5 @@
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:112: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed - reminder shows up
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (895.385 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 895.385 (895.448) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 895.385 (895.455) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 895.385 (895.461) seconds
