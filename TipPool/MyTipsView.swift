@@ -5,11 +5,11 @@ struct MyTipsView: View {
     let store: MyTipsStore
     let reminders: ReminderStore
     let currency: Currency
+    @Binding var isShowingReminder: Bool
 
     @State private var date = Day.ofShift().date
     @State private var amount = ""
     @State private var typingMistake: String?
-    @State private var isShowingReminder = false
     @FocusState private var isTyping: Bool
     @Environment(\.dynamicTypeSize) private var textSize
 

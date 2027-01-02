@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
     @State private var isShowingMyTips = false
+    @State private var isShowingReminder = false
     @State private var isChoosingNames = false
     @State private var isEditingTipOut = false
     @State private var isShowingSettings = false
@@ -66,7 +67,7 @@ struct ContentView: View {
                 )
             }
             .navigationDestination(isPresented: $isShowingMyTips) {
-                MyTipsView(store: myTips, reminders: reminders, currency: currency)
+                MyTipsView(store: myTips, reminders: reminders, currency: currency, isShowingReminder: $isShowingReminder)
             }
             .navigationDestination(isPresented: $isShowingSettings) {
                 SettingsView(
@@ -107,7 +108,7 @@ struct ContentView: View {
         }
         .onChange(of: myTips.tips, initial: true) { reminders.skip(Set(myTips.tips.map(\.day))) }
         .onChange(of: scenePhase) { if scenePhase == .active { reminders.refresh() } }
-        .onChange(of: reminders.tapCount, initial: true) { openMyTips() }
+        .onChange(of: shouldOpenMyTips, initial: true) { if shouldOpenMyTips { openMyTips() } }
         .onChange(of: tipOut.roles, initial: true) { model.setTipOutRoles(tipOut.roles) }
         .onChange(of: currency, initial: true) { model.setCurrency(currency) }
         .sensoryFeedback(trigger: model.tipMode) { hasHaptics ? .selection : nil }
@@ -291,10 +292,19 @@ struct ContentView: View {
 
     // MARK: - Actions
 
+    /// Waits until the app is on the screen, because screens can't change in the background.
+    private var shouldOpenMyTips: Bool {
+        reminders.wasTapped && scenePhase == .active
+    }
+
     /// A tapped reminder opens My Tips. The results stay open, because they have their own button for it.
     private func openMyTips() {
-        if reminders.tapCount > 0 && shownResult == nil {
+        reminders.wasTapped = false
+        debugLog("openMyTips my \(isShowingMyTips) reminder \(isShowingReminder)")
+
+        if shownResult == nil {
             isShowingSettings = false
+            isShowingReminder = false
             isShowingMyTips = true
         }
     }

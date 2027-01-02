@@ -1,5 +1,12 @@
 import Observation
 import UserNotifications
+import UIKit
+
+func debugLog(_ text: String) {
+    guard let path = ProcessInfo.processInfo.environment["DUMP"] else { return }
+    let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+    try? (old + "\(Date()) \(text)\n").write(toFile: path, atomically: true, encoding: .utf8)
+}
 
 /// Saves the reminder and plans its notifications on the phone. Nothing goes through a server.
 @Observable
@@ -9,8 +16,8 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
     /// True when notifications for TipSera are turned off in the iPhone's settings.
     private(set) var isBlocked = false
 
-    /// Goes up when someone taps a reminder, so the app can open My Tips.
-    private(set) var tapCount = 0
+    /// True after someone taps a reminder, until the app has opened My Tips.
+    var wasTapped = false
 
     private var loggedDays: Set<Day> = []
     private var planning: Task<Void, Never>?
@@ -87,7 +94,8 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         DispatchQueue.main.async {
-            self.tapCount += 1
+            self.wasTapped = true
+            debugLog("didReceive state \(UIApplication.shared.applicationState.rawValue)")
             completionHandler()
         }
     }

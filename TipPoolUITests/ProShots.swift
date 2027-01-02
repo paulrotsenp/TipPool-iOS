@@ -86,6 +86,7 @@ final class ProShots: XCTestCase {
     }
 
     func testMyTips() {
+        app.launchEnvironment["DUMP"] = folder + "/pending.txt"
         launch([])
         let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         press("My Tips"); sleep(1)
@@ -106,7 +107,7 @@ final class ProShots: XCTestCase {
         sleep(1)
 
         // Tap one reminder while the app is in the background, and one after it was closed.
-        for isClosed in [false] {
+        for isClosed in [false, true] {
             app.datePickers.firstMatch.buttons.firstMatch.tap(); sleep(1)
             let soon = Date().addingTimeInterval(200)
             let parts = DateFormatter(); parts.locale = Locale(identifier: "en_US")
@@ -116,7 +117,8 @@ final class ProShots: XCTestCase {
             }
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(3)
             shot(isClosed ? "04-set-again" : "01-reminder-set")
-            if isClosed { app.terminate() } else { XCUIDevice.shared.press(.home) }
+            if !isClosed { back(); back() }
+            XCUIDevice.shared.press(.home)
 
             let notice = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
             // The banner is short, so look in Notification Center when it was missed.
