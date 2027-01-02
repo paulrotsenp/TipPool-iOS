@@ -1,0 +1,60 @@
+    t =   379.37s         Find the Application 'com.apple.springboard'
+    t =   379.77s         Find the Application 'com.apple.springboard'
+    t =   380.09s         Find the Application 'com.apple.springboard'
+    t =   381.07s         Find the Application 'com.apple.springboard'
+    t =   387.46s     Wait for com.apple.springboard to idle
+    t =   392.05s Requesting snapshot of accessibility hierarchy for app with pid 1402
+    t =   400.40s Requesting snapshot of accessibility hierarchy for app with pid 1402
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:122: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed
+    t =   436.53s Checking existence of `Any (First Match)`
+    t =   443.23s Waiting 10.0s for "Took home" TextField to exist
+    t =   444.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   444.25s         Checking existence of `"Took home" TextField`
+    t =   445.07s         Capturing element debug description
+    t =   445.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   445.26s         Checking existence of `"Took home" TextField`
+    t =   446.33s         Capturing element debug description
+    t =   447.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   447.25s         Checking existence of `"Took home" TextField`
+    t =   448.06s         Capturing element debug description
+    t =   448.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   448.25s         Checking existence of `"Took home" TextField`
+    t =   448.96s         Capturing element debug description
+    t =   449.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   449.25s         Checking existence of `"Took home" TextField`
+    t =   449.61s         Capturing element debug description
+    t =   450.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   450.24s         Checking existence of `"Took home" TextField`
+    t =   451.59s         Capturing element debug description
+    t =   452.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   452.33s         Checking existence of `"Took home" TextField`
+    t =   453.21s         Capturing element debug description
+    t =   453.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   453.24s         Checking existence of `"Took home" TextField`
+    t =   453.47s         Capturing element debug description
+    t =   453.47s     Checking existence of `"Took home" TextField`
+    t =   453.61s Collecting debug information to assist test failure triage
+    t =   453.61s     Requesting snapshot of accessibility hierarchy for app with pid 7989
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:125: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed
+    t =   453.72s Tear Down
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (455.807 seconds).
+Test Suite 'ProShots' failed at 2027-01-02 07:29:51.327.
+	 Executed 1 test, with 2 failures (0 unexpected) in 455.807 (455.881) seconds
+Test Suite 'TipPoolUITests.xctest' failed at 2027-01-02 07:29:51.329.
+	 Executed 1 test, with 2 failures (0 unexpected) in 455.807 (455.883) seconds
+Test Suite 'All tests' failed at 2027-01-02 07:29:51.329.
+	 Executed 1 test, with 2 failures (0 unexpected) in 455.807 (455.885) seconds
+2027-01-02 07:31:02.169 xcodebuild[6620:23992] [MT] IDETestOperationsObserverDebug: 580.151 elapsed -- Testing started completed.
+2027-01-02 07:31:02.171 xcodebuild[6620:23992] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 07:31:02.171 xcodebuild[6620:23992] [MT] IDETestOperationsObserverDebug: 580.151 sec, +580.151 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.02_07-21-21-+0000.xcresult
+
+Failing tests:
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+
+** TEST EXECUTE FAILED **
+
+Testing started
