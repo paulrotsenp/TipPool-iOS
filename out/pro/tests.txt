@@ -1,0 +1,87 @@
+Test Case '-[TipPoolTests.EmployeeNameTests testKeepsRealNames]' passed (0.014 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testLimitsMarksAndSpaces]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testNameBoxDropsNumbersWhileTyping]' passed (13.351 seconds).
+Test Case '-[TipPoolTests.EmployeeNameTests testRemovesNumbersAndSymbols]' passed (0.006 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 13.373 (13.384) seconds
+Test Case '-[TipPoolTests.MyTipsTests testAfterMidnightCountsForTheDayBefore]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testBussersCanChooseTheirShareToo]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testCurrenciesAreNotAddedTogether]' passed (0.032 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testDamagedFilesAreKeptAndExplained]' passed (0.017 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testDamagedFileUsesTheSecondCopy]' passed (0.007 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testDayAndDateMatch]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testFailedSaveChangesNothing]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testMonthsAreAddedUpNewestFirst]' passed (0.016 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testTipsSurviveRestartAndDelete]' passed (0.598 seconds).
+Test Case '-[TipPoolTests.MyTipsTests testTwoShiftsOnOneDayAndReplacing]' passed (0.004 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.687 (0.978) seconds
+Test Case '-[TipPoolTests.ReminderTests testAfterMidnightIsForTheShiftBefore]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.ReminderTests testEndOfMonth]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.ReminderTests testOffByDefault]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.ReminderTests testOneDayAWeekStillFillsTheList]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.ReminderTests testReminderSurvivesRestart]' passed (0.008 seconds).
+Test Case '-[TipPoolTests.ReminderTests testSkipsLoggedDaysAndDaysOff]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.ReminderTests testStartsTonightOrTomorrow]' passed (0.042 seconds).
+Test Case '-[TipPoolTests.ReminderTests testTheLastDayCantBeRemoved]' passed (0.003 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.062 (0.529) seconds
+Test Case '-[TipPoolTests.SavedSplitStoreTests testDamagedFileIsKeptWhenThereIsNoCopy]' passed (0.023 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testDamagedFileUsesTheSecondCopy]' passed (0.050 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testFailedSaveIsReported]' passed (0.005 seconds).
+Test Case '-[TipPoolTests.SavedSplitStoreTests testSavedSplitsSurviveRestartAndDelete]' passed (0.014 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.092 (0.095) seconds
+Test Case '-[TipPoolTests.ShiftTests testAsksAboutVeryLongShifts]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.ShiftTests testChosenNamesFillEmptyRowsFirst]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.ShiftTests testEveryTimeSurvivesTheTimePicker]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.ShiftTests testFailedSaveIsReported]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.ShiftTests testNamesSurviveRestartAndDelete]' passed (0.031 seconds).
+Test Case '-[TipPoolTests.ShiftTests testResetClearsTheStartTime]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.ShiftTests testShiftLength]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.ShiftTests testTheFirstStartTimeCountsForEveryone]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.ShiftTests testTypedHoursReplaceTheTimes]' passed (0.001 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.056 (0.080) seconds
+Test Case '-[TipPoolTests.TipOutTests testAsksWhenNothingIsLeft]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.TipOutTests testEachKindOfTipOut]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipOutTests testEveryCentIsPaidOut]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipOutTests testNumbersAreShownTheWayTheyWereTyped]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipOutTests testResetClearsTheSalesAndKeepsThePercentages]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipOutTests testSavedNamesRememberTheTipOut]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.TipOutTests testSharedMessageListsTheTipOut]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipOutTests testSplitsSavedBeforeTipOutsStillOpen]' passed (0.003 seconds).
+Test Case '-[TipPoolTests.TipOutTests testTipOutComesBeforeTheSplit]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipOutTests testTipOutErrors]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipOutTests testTipOutIsRememberedForNextTime]' passed (0.006 seconds).
+Test Case '-[TipPoolTests.TipOutTests testTwoBussersShareByHours]' passed (0.001 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.027 (0.809) seconds
+Test Case '-[TipPoolTests.TipPoolTests testAsksAboutTheSameNameOnce]' passed (0.009 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforeCountingEmptyTipsAsZero]' passed (0.004 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforePayingNothingForZeroHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksBeforeSplittingZeroTips]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testAsksForBlankHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testChecksOneEmployeeBeforeSaving]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testCurrencyChangesTheSignOnly]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testExplainsDecimalHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testExplainsTheDollarSign]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testIndividualTipsAreAddedUpThenSplitByHours]' passed (0.783 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testIndividualTipsNeedAtLeastOneAmount]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testKnowsWhenThereIsSomethingToClear]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testLeftoverPenniesAreAllHandedOut]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testModelFlow]' passed (0.309 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testOnePersonCanWorkAtMostOneDay]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testReadsAmounts]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testRejectsBadInput]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSavingAnEmployee]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testShareMessage]' passed (0.442 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testShowsAmountsAndHours]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSomeoneWithNoHoursGetsNothing]' passed (0.000 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSplitsByTimeWorked]' passed (0.001 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testSplitsSavedBeforeCurrenciesOpenAsDollars]' passed (0.002 seconds).
+Test Case '-[TipPoolTests.TipPoolTests testZeroTips]' passed (0.001 seconds).
+	 Executed 24 tests, with 0 failures (0 unexpected) in 1.566 (1.890) seconds
+	 Executed 71 tests, with 0 failures (0 unexpected) in 15.862 (17.782) seconds
+	 Executed 71 tests, with 0 failures (0 unexpected) in 15.862 (17.791) seconds
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:112: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed - reminder shows up
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (552.765 seconds).
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:100: error: -[TipPoolUITests.ProShots testMyTips] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type DatePicker`, given input App element pid: 21647
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (44.861 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 597.626 (597.659) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 597.626 (597.665) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 597.626 (597.667) seconds
