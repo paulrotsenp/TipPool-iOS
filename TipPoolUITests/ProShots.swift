@@ -93,7 +93,17 @@ final class ProShots: XCTestCase {
         row("Reminder").tap(); sleep(1)
         app.switches["Remind me to log my tips"].firstMatch.switches.firstMatch.tap(); sleep(2)
         let allow = phone.buttons["Allow"].firstMatch
-        if allow.waitForExistence(timeout: 120) { allow.tap() }
+        // A new simulator can show this pop-up very late, sometimes only on the Home Screen.
+        for _ in 0..<5 where !allow.exists {
+            if allow.waitForExistence(timeout: 40) { break }
+            XCUIDevice.shared.press(.home)
+            if allow.waitForExistence(timeout: 20) { break }
+            app.activate()
+        }
+        sleep(2); shot("00-permission")
+        XCTAssertTrue(allow.exists, "permission pop-up")
+        if allow.exists { allow.tap() }
+        sleep(2); app.activate(); sleep(1)
         sleep(1)
 
         // Tap one reminder while the app is in the background, and one after it was closed.
