@@ -10,6 +10,7 @@ struct MyTipsView: View {
     @State private var amount = ""
     @State private var typingMistake: String?
     @FocusState private var isTyping: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         List {
@@ -29,9 +30,10 @@ struct MyTipsView: View {
                 Button(action: add) {
                     Label("Add to My Tips", systemImage: "plus")
                         .fontWeight(.semibold)
+                        .foregroundStyle(isBlank ? Theme.secondaryText : Theme.primaryGreen)
                         .frame(maxWidth: .infinity)
                 }
-                .disabled(amount.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(isBlank)
             } footer: {
                 Text("This list stays on this iPhone. TipSera never sees it.")
             }
@@ -76,10 +78,15 @@ struct MyTipsView: View {
     }
 
     private func header(of month: MyTipsMonth) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        // Very large text needs two lines.
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+
+        return layout {
             Text(month.id.date.formatted(.dateTime.month(.wide).year()))
                 .foregroundStyle(Theme.primaryText)
-            Spacer(minLength: 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(month.total)
                 .foregroundStyle(Theme.primaryGreen)
         }
@@ -102,6 +109,10 @@ struct MyTipsView: View {
         .swipeActions {
             Button("Delete", role: .destructive) { store.delete(tip) }
         }
+    }
+
+    private var isBlank: Bool {
+        amount.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private func add() {

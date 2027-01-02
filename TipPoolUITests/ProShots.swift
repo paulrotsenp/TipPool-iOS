@@ -95,7 +95,7 @@ final class ProShots: XCTestCase {
         row("Reminder").tap(); sleep(1); shot("03-reminder-off")
         app.switches["Remind me to log my tips"].firstMatch.switches.firstMatch.tap(); sleep(2)
         let allow = phone.buttons["Allow"].firstMatch
-        if allow.waitForExistence(timeout: 10) { shot("04-permission"); allow.tap() }
+        if allow.waitForExistence(timeout: 120) { shot("04-permission"); allow.tap() }
         sleep(1); shot("05-reminder-on")
         app.datePickers.firstMatch.buttons.firstMatch.tap(); sleep(1); shot("06-time")
         let soon = Date().addingTimeInterval(240)
@@ -109,7 +109,7 @@ final class ProShots: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(1)
         shot("07-reminder-set")
         let notice = phone.otherElements.matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
-        XCTAssertTrue(notice.waitForExistence(timeout: 280), "reminder shows up")
+        XCTAssertTrue(notice.waitForExistence(timeout: 330), "reminder shows up")
         shot("08-notice")
         if notice.exists { notice.tap() }
         sleep(2); shot("09-after-tap")

@@ -50,7 +50,7 @@ struct ReminderView: View {
 
     private var daysSection: some View {
         Section {
-            let columns = [GridItem(.adaptive(minimum: textSize.isAccessibilitySize ? 110 : 64), spacing: 8)]
+            let columns = [GridItem(.adaptive(minimum: textSize.isAccessibilitySize ? 110 : 36), spacing: 6)]
 
             LazyVGrid(columns: columns, spacing: 8) {
                 ForEach(weekdays, id: \.self, content: dayButton)
@@ -77,6 +77,8 @@ struct ReminderView: View {
         } label: {
             Text(Calendar.current.shortWeekdaySymbols[weekday - 1])
                 .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(isChosen ? .white : Theme.primaryText)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(isChosen ? Theme.selectedGreen : Theme.background, in: shape)
