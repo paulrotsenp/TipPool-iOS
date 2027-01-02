@@ -1,0 +1,60 @@
+    t =   846.63s     Find the TextField (First Match) (retry 1)
+    t =   847.87s     Find the TextField (First Match) (retry 2)
+    t =   848.07s Swipe up Target Application 'com.rotsen.tippool'
+    t =   848.07s     Wait for com.rotsen.tippool to idle
+    t =   848.07s     Find the Target Application 'com.rotsen.tippool'
+    t =   848.14s     Check for interrupting elements affecting "TipSera" Application
+    t =   848.20s     Synthesize event
+    t =   848.71s     Wait for com.rotsen.tippool to idle
+    t =   849.17s Find the TextField (First Match)
+    t =   850.45s     Find the TextField (First Match) (retry 1)
+    t =   851.94s     Find the TextField (First Match) (retry 2)
+    t =   852.31s Swipe up Target Application 'com.rotsen.tippool'
+    t =   852.31s     Wait for com.rotsen.tippool to idle
+    t =   852.31s     Find the Target Application 'com.rotsen.tippool'
+    t =   852.39s     Check for interrupting elements affecting "TipSera" Application
+    t =   852.48s     Synthesize event
+    t =   853.00s     Wait for com.rotsen.tippool to idle
+    t =   853.47s Find the TextField (First Match)
+    t =   854.75s     Find the TextField (First Match) (retry 1)
+    t =   856.26s     Find the TextField (First Match) (retry 2)
+    t =   856.69s Swipe up Target Application 'com.rotsen.tippool'
+    t =   856.69s     Wait for com.rotsen.tippool to idle
+    t =   856.70s     Find the Target Application 'com.rotsen.tippool'
+    t =   856.79s     Check for interrupting elements affecting "TipSera" Application
+    t =   856.88s     Synthesize event
+    t =   857.41s     Wait for com.rotsen.tippool to idle
+    t =   857.87s Tap TextField (First Match)
+    t =   857.87s     Wait for com.rotsen.tippool to idle
+    t =   857.88s     Find the TextField (First Match)
+    t =   859.57s         Find the TextField (First Match) (retry 1)
+    t =   861.70s         Find the TextField (First Match) (retry 2)
+    t =   862.09s Requesting snapshot of accessibility hierarchy for app with pid 30726
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:23: error: -[TipPoolUITests.ProShots testMyTips] : Failed to tap TextField (First Match): No matches found for first query match sequence: `Descendants matching type TextField` -> `Elements matching predicate 'label == "Took home"'`, given input App element pid: 30726
+    t =   862.24s Tear Down
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (862.923 seconds).
+Test Suite 'ProShots' failed at 2027-01-02 08:41:51.467.
+	 Executed 1 test, with 7 failures (0 unexpected) in 862.923 (862.940) seconds
+Test Suite 'TipPoolUITests.xctest' failed at 2027-01-02 08:41:51.469.
+	 Executed 1 test, with 7 failures (0 unexpected) in 862.923 (862.942) seconds
+Test Suite 'All tests' failed at 2027-01-02 08:41:51.470.
+	 Executed 1 test, with 7 failures (0 unexpected) in 862.923 (862.957) seconds
+2027-01-02 08:43:05.069 xcodebuild[6341:23619] [MT] IDETestOperationsObserverDebug: 999.140 elapsed -- Testing started completed.
+2027-01-02 08:43:05.077 xcodebuild[6341:23619] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 08:43:05.078 xcodebuild[6341:23619] [MT] IDETestOperationsObserverDebug: 999.140 sec, +999.140 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.02_08-26-24-+0000.xcresult
+
+Failing tests:
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+
+** TEST EXECUTE FAILED **
+
+Testing started
