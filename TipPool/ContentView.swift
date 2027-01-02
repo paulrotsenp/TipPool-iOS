@@ -2,15 +2,20 @@ import SwiftUI
 
 /// The main screen: the total, the employees and the Calculate button.
 struct ContentView: View {
+    let reminders: ReminderStore
+
     @State private var model = TipPoolModel()
     @State private var store = SavedSplitStore()
     @State private var team = TeamStore()
     @State private var tipOut = TipOutStore()
+    @State private var myTips = MyTipsStore()
     @State private var editedEmployee: EmployeeEntry?
     @State private var employeeToRemove: EmployeeEntry?
     @State private var shownResult: TipDistribution?
     @State private var savedResult: TipDistribution?
     @State private var isShowingHistory = false
+    @State private var isShowingMyTips = false
+    @State private var isShowingReminder = false
     @State private var isChoosingNames = false
     @State private var isEditingTipOut = false
     @State private var isShowingSettings = false
@@ -18,6 +23,7 @@ struct ContentView: View {
     @AppStorage("haptics") private var hasHaptics = true
     @FocusState private var isTyping: Bool
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -55,9 +61,13 @@ struct ContentView: View {
                 TipBreakdownView(
                     result: result,
                     isSaved: isSaved(result),
+                    myTips: myTips,
                     onSave: { save(result) },
                     onStartNew: clearEverything
                 )
+            }
+            .navigationDestination(isPresented: $isShowingMyTips) {
+                MyTipsView(store: myTips, reminders: reminders, currency: currency, isShowingReminder: $isShowingReminder)
             }
             .navigationDestination(isPresented: $isShowingSettings) {
                 SettingsView(
@@ -96,6 +106,9 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingHistory) {
             HistoryView(store: store)
         }
+        .onChange(of: myTips.tips, initial: true) { reminders.skip(Set(myTips.tips.map(\.day))) }
+        .onChange(of: scenePhase) { if scenePhase == .active { reminders.refresh() } }
+        .onChange(of: shouldOpenMyTips, initial: true) { if shouldOpenMyTips { openMyTips() } }
         .onChange(of: tipOut.roles, initial: true) { model.setTipOutRoles(tipOut.roles) }
         .onChange(of: currency, initial: true) { model.setCurrency(currency) }
         .sensoryFeedback(trigger: model.tipMode) { hasHaptics ? .selection : nil }
@@ -104,6 +117,7 @@ struct ContentView: View {
         .sensoryFeedback(trigger: model.errorMessage) { _, new in hasHaptics && new != nil ? .error : nil }
         .messageAlert($model.errorMessage)
         .messageAlert($store.errorMessage, isActive: !isShowingHistory)
+        .messageAlert($myTips.errorMessage)
         .messageAlert($tipOut.errorMessage, isActive: !isEditingTipOut)
         .messageAlert($team.errorMessage, isActive: !isChoosingNames && editedEmployee == nil)
     }
@@ -121,10 +135,34 @@ struct ContentView: View {
                     .font(.callout)
                     .foregroundStyle(Theme.secondaryText)
             }
-            Spacer()
+            Spacer(minLength: 8)
+            myTipsButton
             settingsButton
         }
         .padding(.horizontal, 4)
+    }
+
+    private var myTipsButton: some View {
+        Button {
+            isTyping = false
+            isShowingMyTips = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "calendar")
+                // Large text leaves no room here. VoiceOver still reads the name.
+                if textSize <= .xLarge {
+                    Text("My Tips")
+                        .fixedSize()
+                }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.darkGreen)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(Theme.lightGreen, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("My Tips")
     }
 
     private var settingsButton: some View {
@@ -254,6 +292,22 @@ struct ContentView: View {
 
     // MARK: - Actions
 
+    /// Waits until the app is on the screen, because screens can't change in the background.
+    private var shouldOpenMyTips: Bool {
+        reminders.wasTapped && scenePhase == .active
+    }
+
+    /// A tapped reminder opens My Tips. The results stay open, because they have their own button for it.
+    private func openMyTips() {
+        reminders.wasTapped = false
+
+        if shownResult == nil {
+            isShowingSettings = false
+            isShowingReminder = false
+            isShowingMyTips = true
+        }
+    }
+
     private func edit(_ employee: EmployeeEntry) {
         isTyping = false
         editedEmployee = employee
@@ -305,5 +359,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(reminders: .shared)
 }

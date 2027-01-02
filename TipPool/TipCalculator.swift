@@ -25,6 +25,17 @@ struct TipDistribution: Hashable, Codable{
     /// Taken out of the total before the payouts.
     var tipOuts: [TipOut] = []
 
+    struct Share: Hashable {
+        let name: String
+        let cents: Int
+    }
+
+    /// Everyone who got money and is in the list, also bussers and others with a tip out.
+    var shares: [Share] {
+        payouts.map { Share(name: $0.employee.name, cents: $0.cents) }
+            + tipOuts.flatMap(\.people).map { Share(name: $0.name, cents: $0.cents) }
+    }
+
     /// What the employees split by hours.
     var splitCents: Int {
         totalCents - tipOuts.reduce(0) { $0 + $1.cents }

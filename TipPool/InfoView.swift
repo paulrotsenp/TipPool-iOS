@@ -65,6 +65,10 @@ struct HowToUseView: View {
                 text: "Tap Tip Out to give bussers, the bartender or a host their share first, like 3% of the food sales. The rest is split by hours. If two bussers work, add both as employees and choose the tip out under Gets. They share it by hours. TipSera remembers the percentages, so turn off anyone who isn't working tonight."
             ),
             .init(
+                title: "My Tips",
+                text: "Keep track of what you take home. After a split, tap Add to My Tips and choose your name. On other days, open My Tips at the top of the main screen and type the amount. Each month is added up for you. Until 5 AM the date is the day before, because shifts end late. Swipe left on an amount to delete it. TipSera can also remind you after a shift, if you turn on the reminder there."
+            ),
+            .init(
                 title: "Changing the currency",
                 text: "The currency in Settings changes only the sign. It doesn't convert amounts."
             ),
@@ -85,7 +89,7 @@ struct AboutView: View {
             ),
             .init(
                 title: "Private",
-                text: "Names, hours and tips stay on this iPhone. TipSera has no accounts, ads or tracking."
+                text: "Names, hours, tips and My Tips stay on this iPhone. TipSera has no accounts, ads or tracking."
             ),
         ])
     }
