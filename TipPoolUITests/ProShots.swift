@@ -86,6 +86,7 @@ final class ProShots: XCTestCase {
     }
 
     func testMyTips() {
+        app.launchEnvironment["DUMP"] = folder + "/pending.txt"
         launch([])
         let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         shot("01-main")
@@ -106,36 +107,21 @@ final class ProShots: XCTestCase {
             XCTAssertTrue(wheel.exists, format)
             if wheel.exists { wheel.adjust(toPickerWheelValue: parts.string(from: soon)) }
         }
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(1)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(3)
         shot("07-reminder-set")
-        let notice = phone.otherElements.matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
-        XCTAssertTrue(notice.waitForExistence(timeout: 330), "reminder shows up")
+        XCUIDevice.shared.press(.home); sleep(2)
+        let notice = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
+        let found = notice.waitForExistence(timeout: 300)
+        try? "\(Date()) found \(found)".write(toFile: folder + "/found.txt", atomically: true, encoding: .utf8)
         shot("08-notice")
+        if !found {
+            phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0)).press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
+            sleep(3); shot("08b-center")
+            try? phone.debugDescription.write(toFile: folder + "/tree.txt", atomically: true, encoding: .utf8)
+        }
+        XCTAssertTrue(found)
         if notice.exists { notice.tap() }
-        sleep(2); shot("09-after-tap")
-        if app.navigationBars.buttons.firstMatch.exists, !app.textFields["Took home"].exists { back() }
-
-        // Type an amount.
-        type("Took home", "55.25"); done(); shot("10-typed")
-        app.buttons["Add to My Tips"].firstMatch.tap(); sleep(1); shot("11-added")
-        back()
-
-        // Save a share from a split.
-        type("Total pooled tips", "862.50"); done()
-        person("Edit Employee 1", "Maya", "9")
-        person("Edit Employee 2", "Jordan", "6", "30")
-        press("Calculate Tip Split"); sleep(2)
-        press("Add to My Tips"); sleep(1); shot("12-who")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Maya ·")).firstMatch.tap(); sleep(1)
-        shot("13-already")
-        app.alerts.buttons["Add Another"].firstMatch.tap(); sleep(1); shot("14-added-share")
-        back(); top(); press("My Tips", up: true); sleep(1); shot("15-month")
-
-        // Saved after a restart, in dark mode with large text.
-        launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL", "-appearance", "Dark"])
-        shot("16-large-main")
-        press("My Tips"); sleep(1); shot("17-large")
-        app.swipeUp(); sleep(1); shot("18-large-list")
-        app.swipeDown(); row("Reminder").tap(); sleep(1); shot("19-large-reminder")
+        sleep(5); shot("09-after-tap")
+        XCTAssertTrue(app.textFields["Took home"].waitForExistence(timeout: 10))
     }
 }

@@ -61,6 +61,18 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
             ))
         }
 
+        if let path = ProcessInfo.processInfo.environment["DUMP"] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [center] in
+                center.getPendingNotificationRequests { list in
+                    let first = list.compactMap { $0.trigger as? UNCalendarNotificationTrigger }.compactMap { $0.nextTriggerDate() }.sorted().prefix(3)
+                    center.getNotificationSettings { s in
+                        let text = "\(Date()) pending \(list.count) first \(Array(first)) auth \(s.authorizationStatus.rawValue) alert \(s.alertSetting.rawValue) zone \(TimeZone.current.identifier)\n"
+                        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+                        try? (old + text).write(toFile: path, atomically: true, encoding: .utf8)
+                    }
+                }
+            }
+        }
         center.getNotificationSettings { settings in
             DispatchQueue.main.async { self.isBlocked = settings.authorizationStatus == .denied }
         }
