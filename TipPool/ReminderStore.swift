@@ -13,6 +13,7 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
     var wasTapped = false
 
     private var loggedDays: Set<Day> = []
+    private var planning: Task<Void, Never>?
     private let file: JSONFile<Reminder>
     private let center = UNUserNotificationCenter.current()
 
@@ -46,36 +47,46 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
 
     /// Plans the next reminders again. An iPhone keeps at most 64, so this runs each time the app opens.
     func refresh() {
-        center.removeAllPendingNotificationRequests()
+        let previous = planning
+        previous?.cancel()
 
-        for shift in reminder.nextShifts(after: Date(), skipping: loggedDays) {
+        // One at a time, because the iPhone removes and adds notifications in the background.
+        planning = Task { @MainActor in
+            await previous?.value
+            await plan()
+        }
+    }
+
+    @MainActor
+    private func plan() async {
+        let old = await center.pendingNotificationRequests().map(\.identifier)
+        center.removePendingNotificationRequests(withIdentifiers: old)
+
+        for shift in reminder.nextShifts(after: Date(), skipping: loggedDays) where !Task.isCancelled {
             let content = UNMutableNotificationContent()
             content.title = "Log your tips"
             content.body = "How much did you take home? Add it to My Tips."
             content.sound = .default
 
-            center.add(UNNotificationRequest(
-                identifier: "tips-\(shift.year)-\(shift.month)-\(shift.day)",
+            // A new identifier each time, so removing the old plan can't touch this one.
+            do { try await center.add(UNNotificationRequest(
+                identifier: UUID().uuidString,
                 content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: reminder.time(for: shift), repeats: false)
             ))
+            } catch { debug("add failed \(error)") }
         }
 
-        if let path = ProcessInfo.processInfo.environment["DUMP"] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [center] in
-                center.getPendingNotificationRequests { list in
-                    let first = list.compactMap { $0.trigger as? UNCalendarNotificationTrigger }.compactMap { $0.nextTriggerDate() }.sorted().prefix(3)
-                    center.getNotificationSettings { s in
-                        let text = "\(Date()) pending \(list.count) first \(Array(first)) auth \(s.authorizationStatus.rawValue) alert \(s.alertSetting.rawValue) zone \(TimeZone.current.identifier)\n"
-                        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
-                        try? (old + text).write(toFile: path, atomically: true, encoding: .utf8)
-                    }
-                }
-            }
-        }
-        center.getNotificationSettings { settings in
-            DispatchQueue.main.async { self.isBlocked = settings.authorizationStatus == .denied }
-        }
+        let list = await center.pendingNotificationRequests()
+        let first = list.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.sorted().prefix(2)
+        debug("on \(reminder.isOn) minutes \(reminder.minutes) plan \(reminder.nextShifts(after: Date(), skipping: loggedDays).count) old \(old.count) pending \(list.count) first \(Array(first))")
+        isBlocked = await center.notificationSettings().authorizationStatus == .denied
+    }
+
+    private func debug(_ text: String) {
+        guard let path = ProcessInfo.processInfo.environment["DUMP"] else { return }
+        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
+        try? (old + "\(Date()) \(text)\n").write(toFile: path, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Called by the iPhone
