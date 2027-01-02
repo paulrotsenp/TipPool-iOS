@@ -86,6 +86,7 @@ final class ProShots: XCTestCase {
     }
 
     func testMyTips() {
+        app.launchEnvironment["DUMP"] = folder + "/pending.txt"
         launch([])
         let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         press("My Tips"); sleep(1)
@@ -109,13 +110,23 @@ final class ProShots: XCTestCase {
             if isClosed { app.terminate() } else { XCUIDevice.shared.press(.home) }
 
             let notice = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
-            XCTAssertTrue(notice.waitForExistence(timeout: 280), "reminder, closed \(isClosed)")
+            // The banner is short, so look in Notification Center when it was missed.
+            let sawBanner = notice.waitForExistence(timeout: 250)
+            if !sawBanner {
+                phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.0)).press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
+                sleep(3)
+            }
+            XCTAssertTrue(notice.exists, "reminder, closed \(isClosed)")
+            let log = folder + "/found.txt"
+            let old = (try? String(contentsOfFile: log, encoding: .utf8)) ?? ""
+            try? (old + "\(Date()) closed \(isClosed) banner \(sawBanner) found \(notice.exists)\n").write(toFile: log, atomically: true, encoding: .utf8)
             shot(isClosed ? "05-notice-closed" : "02-notice")
             if notice.exists { notice.tap() }
             sleep(6); shot(isClosed ? "06-opened" : "03-opened")
             XCTAssertTrue(app.textFields["Took home"].waitForExistence(timeout: 10), "My Tips, closed \(isClosed)")
             XCTAssertFalse(app.switches["Remind me to log my tips"].exists)
-            if !isClosed { row("Reminder").tap(); sleep(1) }
+            if !app.textFields["Took home"].exists { app.activate(); sleep(2) }
+            if !isClosed, app.textFields["Took home"].exists { row("Reminder").tap(); sleep(1) }
         }
         type("Took home", "55.25"); done()
         app.buttons["Add to My Tips"].firstMatch.tap(); sleep(1); shot("07-added")
