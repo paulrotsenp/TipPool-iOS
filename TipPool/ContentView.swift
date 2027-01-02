@@ -360,5 +360,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(reminders: ReminderStore())
+    ContentView(reminders: .shared)
 }

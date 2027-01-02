@@ -132,7 +132,10 @@ final class ProShots: XCTestCase {
             let old = (try? String(contentsOfFile: log, encoding: .utf8)) ?? ""
             try? (old + "\(Date()) closed \(isClosed) banner \(sawBanner) found \(notice.exists)\n").write(toFile: log, atomically: true, encoding: .utf8)
             shot(isClosed ? "05-notice-closed" : "02-notice")
-            if notice.exists { notice.tap() }
+            for _ in 0..<4 where app.state != .runningForeground {
+                if notice.exists { notice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                _ = app.wait(for: .runningForeground, timeout: 15)
+            }
             sleep(6); shot(isClosed ? "06-opened" : "03-opened")
             XCTAssertTrue(app.textFields["Took home"].waitForExistence(timeout: 10), "My Tips, closed \(isClosed)")
             XCTAssertFalse(app.switches["Remind me to log my tips"].exists)

@@ -11,6 +11,9 @@ func debugLog(_ text: String) {
 /// Saves the reminder and plans its notifications on the phone. Nothing goes through a server.
 @Observable
 final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
+    /// Only one, because the iPhone tells a single object about tapped reminders.
+    static let shared = ReminderStore()
+
     private(set) var reminder: Reminder
 
     /// True when notifications for TipSera are turned off in the iPhone's settings.
@@ -24,7 +27,7 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
     private let file: JSONFile<Reminder>
     private let center = UNUserNotificationCenter.current()
 
-    init(fileURL: URL = URL.documentsDirectory.appending(path: "reminder.json")) {
+    private init(fileURL: URL = URL.documentsDirectory.appending(path: "reminder.json")) {
         file = JSONFile(url: fileURL)
         reminder = file.load() ?? Reminder()
         super.init()
