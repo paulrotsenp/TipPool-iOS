@@ -1,0 +1,60 @@
+    t =   472.90s Wait for com.rotsen.tippool to become Running Foreground
+    t =   480.06s Waiting 10.0s for "Took home" TextField to exist
+    t =   481.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   481.08s         Checking existence of `"Took home" TextField`
+    t =   481.16s Checking existence of `"Remind me to log my tips" Switch`
+    t =   481.20s Checking existence of `"Took home" TextField`
+    t =   481.24s Waiting 5.0s for TextField (First Match) to exist
+    t =   482.28s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =   482.29s         Checking existence of `TextField (First Match)`
+    t =   482.39s Find the TextField (First Match)
+    t =   482.52s Find the "0.00" TextField
+    t =   482.63s Find the "0.00" TextField
+    t =   482.76s Find the "0.00" TextField
+    t =   482.88s Find the "0.00" TextField
+    t =   483.01s Tap "0.00" TextField
+    t =   483.01s     Wait for com.rotsen.tippool to idle
+    t =   483.01s     Find the "0.00" TextField
+    t =   483.12s     Check for interrupting elements affecting "0.00" TextField
+    t =   483.18s     Synthesize event
+    t =   483.49s     Wait for com.rotsen.tippool to idle
+    t =   485.40s Find the "0.00" TextField
+    t =   486.79s Type '55.25' into "0.00" TextField
+    t =   486.79s     Wait for com.rotsen.tippool to idle
+    t =   486.80s     Find the "0.00" TextField
+    t =   487.26s     Check for interrupting elements affecting "0.00" TextField
+    t =   487.36s     Synthesize event
+    t =   487.68s     Wait for com.rotsen.tippool to idle
+    t =   487.69s Waiting 2.0s for "Done" Button to exist
+    t =   488.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Done" Button`
+    t =   488.76s         Checking existence of `"Done" Button`
+    t =   489.05s Tap "Done" Button
+    t =   489.05s     Wait for com.rotsen.tippool to idle
+    t =   489.05s     Find the "Done" Button
+    t =   489.43s     Check for interrupting elements affecting "Done" Button
+    t =   489.54s     Synthesize event
+    t =   489.86s     Wait for com.rotsen.tippool to idle
+    t =   490.29s Tap "Add to My Tips" Button
+    t =   490.29s     Wait for com.rotsen.tippool to idle
+    t =   490.30s     Find the "Add to My Tips" Button
+    t =   490.48s     Check for interrupting elements affecting "Add to My Tips" Button
+    t =   490.53s     Synthesize event
+    t =   490.84s     Wait for com.rotsen.tippool to idle
+    t =   493.06s Tear Down
+Test Case '-[TipPoolUITests.ProShots testMyTips]' passed (493.883 seconds).
+Test Suite 'ProShots' passed at 2027-01-02 10:56:26.367.
+	 Executed 1 test, with 0 failures (0 unexpected) in 493.883 (493.909) seconds
+Test Suite 'TipPoolUITests.xctest' passed at 2027-01-02 10:56:26.369.
+	 Executed 1 test, with 0 failures (0 unexpected) in 493.883 (493.910) seconds
+Test Suite 'All tests' passed at 2027-01-02 10:56:26.370.
+	 Executed 1 test, with 0 failures (0 unexpected) in 493.883 (493.913) seconds
+2027-01-02 10:57:26.185 xcodebuild[4022:17145] [MT] IDETestOperationsObserverDebug: 754.612 elapsed -- Testing started completed.
+2027-01-02 10:57:26.186 xcodebuild[4022:17145] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 10:57:26.186 xcodebuild[4022:17145] [MT] IDETestOperationsObserverDebug: 754.612 sec, +754.612 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.02_10-44-49-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
