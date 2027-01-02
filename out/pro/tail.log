@@ -1,0 +1,60 @@
+    t =   238.28s         Capturing element debug description
+    t =   238.84s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   238.89s         Checking existence of `Any (First Match)`
+    t =   241.62s Checking existence of `Any (First Match)`
+    t =   241.69s Tap Any (First Match)
+    t =   241.69s     Wait for com.apple.springboard to idle
+    t =   242.25s     Find the Any (First Match)
+    t =   242.31s     Check for interrupting elements affecting "NotificationShortLookView" BannerNotification
+    t =   242.68s     Synthesize event
+    t =   243.15s     Wait for com.apple.springboard to idle
+    t =   251.12s Waiting 10.0s for "Took home" TextField to exist
+    t =   252.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   252.14s         Checking existence of `"Took home" TextField`
+    t =   253.29s         Capturing element debug description
+    t =   254.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   254.12s         Checking existence of `"Took home" TextField`
+    t =   255.50s         Capturing element debug description
+    t =   256.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   256.13s         Checking existence of `"Took home" TextField`
+    t =   256.37s         Capturing element debug description
+    t =   257.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   257.18s         Checking existence of `"Took home" TextField`
+    t =   257.55s         Capturing element debug description
+    t =   258.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   258.18s         Checking existence of `"Took home" TextField`
+    t =   258.48s         Capturing element debug description
+    t =   259.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   259.12s         Checking existence of `"Took home" TextField`
+    t =   259.83s         Capturing element debug description
+    t =   260.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   260.14s         Checking existence of `"Took home" TextField`
+    t =   260.28s         Capturing element debug description
+    t =   261.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   261.13s         Checking existence of `"Took home" TextField`
+    t =   261.46s         Capturing element debug description
+    t =   261.46s     Checking existence of `"Took home" TextField`
+    t =   263.39s Collecting debug information to assist test failure triage
+    t =   263.39s     Requesting snapshot of accessibility hierarchy for app with pid 7138
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:125: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed
+    t =   263.93s Tear Down
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (271.321 seconds).
+Test Suite 'ProShots' failed at 2027-01-02 07:45:45.236.
+	 Executed 1 test, with 1 failure (0 unexpected) in 271.321 (271.331) seconds
+Test Suite 'TipPoolUITests.xctest' failed at 2027-01-02 07:45:45.244.
+	 Executed 1 test, with 1 failure (0 unexpected) in 271.321 (271.339) seconds
+Test Suite 'All tests' failed at 2027-01-02 07:45:45.244.
+	 Executed 1 test, with 1 failure (0 unexpected) in 271.321 (271.345) seconds
+2027-01-02 07:46:28.771 xcodebuild[5709:21678] [MT] IDETestOperationsObserverDebug: 361.704 elapsed -- Testing started completed.
+2027-01-02 07:46:28.778 xcodebuild[5709:21678] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 07:46:28.778 xcodebuild[5709:21678] [MT] IDETestOperationsObserverDebug: 361.705 sec, +361.705 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.02_07-40-26-+0000.xcresult
+
+Failing tests:
+	ProShots.testMyTips()
+
+** TEST EXECUTE FAILED **
+
+Testing started
