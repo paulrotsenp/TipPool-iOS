@@ -69,29 +69,14 @@ final class ReminderStore: NSObject, UNUserNotificationCenterDelegate {
             content.sound = .default
 
             // A new identifier each time, so removing the old plan can't touch this one.
-            do { try await center.add(UNNotificationRequest(
+            try? await center.add(UNNotificationRequest(
                 identifier: UUID().uuidString,
                 content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: reminder.time(for: shift), repeats: false)
             ))
-            } catch { debug("add failed \(error)") }
         }
 
-        if !Task.isCancelled {
-            let list = await center.pendingNotificationRequests()
-            let first = list.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.sorted().prefix(2)
-            debug("on \(reminder.isOn) minutes \(reminder.minutes) old \(old.count) pending \(list.count) first \(Array(first))")
-            try? await Task.sleep(for: .seconds(2))
-            let later = await center.pendingNotificationRequests()
-            debug("2s later pending \(later.count) cancelled \(Task.isCancelled)")
-        }
         isBlocked = await center.notificationSettings().authorizationStatus == .denied
-    }
-
-    private func debug(_ text: String) {
-        guard let path = ProcessInfo.processInfo.environment["DUMP"] else { return }
-        let old = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
-        try? (old + "\(Date()) \(text)\n").write(toFile: path, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Called by the iPhone

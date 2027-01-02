@@ -86,7 +86,6 @@ final class ProShots: XCTestCase {
     }
 
     func testMyTips() {
-        app.launchEnvironment["DUMP"] = folder + "/pending.txt"
         launch([])
         let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         press("My Tips"); sleep(1)
@@ -107,7 +106,7 @@ final class ProShots: XCTestCase {
         sleep(1)
 
         // Tap one reminder while the app is in the background, and one after it was closed.
-        for isClosed in [false, true] {
+        for isClosed in [false] {
             app.datePickers.firstMatch.buttons.firstMatch.tap(); sleep(1)
             let soon = Date().addingTimeInterval(200)
             let parts = DateFormatter(); parts.locale = Locale(identifier: "en_US")

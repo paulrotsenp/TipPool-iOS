@@ -84,8 +84,6 @@ struct MyTipsView: View {
         .navigationDestination(isPresented: $isShowingReminder) {
             ReminderView(store: reminders)
         }
-        // A tapped reminder comes back to this list.
-        .onChange(of: reminders.tapCount) { isShowingReminder = false }
     }
 
     private func header(of month: MyTipsMonth) -> some View {

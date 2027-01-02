@@ -1,6 +1,0 @@
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:136: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed - My Tips, closed false
-/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:137: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertFalse failed
-Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (614.028 seconds).
-	 Executed 1 test, with 2 failures (0 unexpected) in 614.028 (614.115) seconds
-	 Executed 1 test, with 2 failures (0 unexpected) in 614.028 (614.116) seconds
-	 Executed 1 test, with 2 failures (0 unexpected) in 614.028 (614.122) seconds

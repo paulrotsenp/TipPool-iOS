@@ -4,6 +4,7 @@ import SwiftUI
 struct ReminderView: View {
     let store: ReminderStore
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -34,6 +35,8 @@ struct ReminderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .solidTitleBar()
         .toolbar { ScreenTitle("Reminder") }
+        // A tapped reminder goes back to My Tips.
+        .onChange(of: store.tapCount) { dismiss() }
     }
 
     private var blockedSection: some View {
