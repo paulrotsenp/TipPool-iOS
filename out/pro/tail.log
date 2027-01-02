@@ -1,0 +1,60 @@
+    t =   390.59s         Checking existence of `"Took home" TextField`
+    t =   390.67s         Capturing element debug description
+    t =   391.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   391.61s         Checking existence of `"Took home" TextField`
+    t =   391.68s         Capturing element debug description
+    t =   392.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   392.57s         Checking existence of `"Took home" TextField`
+    t =   392.67s         Capturing element debug description
+    t =   393.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   393.57s         Checking existence of `"Took home" TextField`
+    t =   393.65s         Capturing element debug description
+    t =   394.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   394.60s         Checking existence of `"Took home" TextField`
+    t =   394.69s         Capturing element debug description
+    t =   395.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   395.60s         Checking existence of `"Took home" TextField`
+    t =   395.74s         Capturing element debug description
+    t =   396.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Took home" TextField`
+    t =   396.57s         Checking existence of `"Took home" TextField`
+    t =   396.82s         Capturing element debug description
+    t =   396.83s     Checking existence of `"Took home" TextField`
+    t =   396.91s Collecting debug information to assist test failure triage
+    t =   396.92s     Requesting snapshot of accessibility hierarchy for app with pid 8237
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:140: error: -[TipPoolUITests.ProShots testMyTips] : XCTAssertTrue failed - My Tips, closed false
+    t =   397.18s Checking existence of `"Remind me to log my tips" Switch`
+    t =   397.29s Checking existence of `"Took home" TextField`
+    t =   397.38s Open com.rotsen.tippool
+    t =   397.38s     Activate com.rotsen.tippool
+    t =   398.14s         Wait for com.rotsen.tippool to idle
+    t =   400.73s Checking existence of `"Took home" TextField`
+    t =   400.86s Tap Button (First Match)
+    t =   400.86s     Wait for com.rotsen.tippool to idle
+    t =   400.87s     Find the Button (First Match)
+    t =   402.88s         Find the Button (First Match) (retry 1)
+    t =   404.67s         Find the Button (First Match) (retry 2)
+    t =   406.31s Requesting snapshot of accessibility hierarchy for app with pid 8237
+/Users/runner/work/TipPool-iOS/TipPool-iOS/TipPoolUITests/ProShots.swift:111: error: -[TipPoolUITests.ProShots testMyTips] : Failed to tap Button (First Match): No matches found for first query match sequence: `Descendants matching type DatePicker`, given input App element pid: 8237
+    t =   406.45s Tear Down
+Test Case '-[TipPoolUITests.ProShots testMyTips]' failed (410.013 seconds).
+Test Suite 'ProShots' failed at 2027-01-02 10:24:36.517.
+	 Executed 1 test, with 3 failures (0 unexpected) in 410.013 (410.022) seconds
+Test Suite 'TipPoolUITests.xctest' failed at 2027-01-02 10:24:36.519.
+	 Executed 1 test, with 3 failures (0 unexpected) in 410.013 (410.025) seconds
+Test Suite 'All tests' failed at 2027-01-02 10:24:36.520.
+	 Executed 1 test, with 3 failures (0 unexpected) in 410.013 (410.027) seconds
+2027-01-02 10:25:59.706 xcodebuild[6316:23431] [MT] IDETestOperationsObserverDebug: 577.760 elapsed -- Testing started completed.
+2027-01-02 10:25:59.707 xcodebuild[6316:23431] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 10:25:59.707 xcodebuild[6316:23431] [MT] IDETestOperationsObserverDebug: 577.760 sec, +577.760 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/TipPool-iOS/TipPool-iOS/dd/Logs/Test/Test-TipPool-2027.01.02_10-16-21-+0000.xcresult
+
+Failing tests:
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+	ProShots.testMyTips()
+
+** TEST EXECUTE FAILED **
+
+Testing started
