@@ -85,50 +85,57 @@ final class ProShots: XCTestCase {
         app.switches[role].firstMatch.switches.firstMatch.tap(); sleep(1)
     }
 
-    func testTipOut() {
+    func testMyTips() {
         launch([])
+        let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         shot("01-main")
-        type("Total pooled tips", "862.50"); done()
-        row("Shift Start").tap(); sleep(1); press("Set"); sleep(1)
+        press("My Tips"); sleep(1); shot("02-empty")
 
-        row("Tip Out").tap(); sleep(1); shot("02-tip-out-off")
-        type("Food sales", "2400"); done()
-        type("Liquor sales", "900"); done()
-        turnOn("Bussers")
-        press("Save"); sleep(1); shot("03-blank-message")
-        app.alerts.buttons["OK"].firstMatch.tap(); sleep(1)
-        type("Bussers percentage", "3"); done()
-        turnOn("Bartender")
-        type("Bartender percentage", "5"); done()
-        sleep(1); shot("04-tip-out")
-        row("Bartender is based on").tap(); sleep(1); shot("05-based-on")
-        press("% of liquor sales"); sleep(1)
-        press("Save"); sleep(1)
-
-        for (button, name, role, end) in [
-            ("Edit Employee 1", "Maya", "", "1:00?AM"),
-            ("Edit Employee 2", "Jordan", "", "10:30?PM"),
-            ("Add employee", "Cleo", "Tip out: Bussers", "11:00?PM"),
-            ("Add employee", "Dan", "Tip out: Bussers", "10:30?PM"),
-        ] {
-            press(button); sleep(1)
-            type("Employee Name", name + "\n")
-            if !role.isEmpty { press("Gets"); sleep(1); press(role); sleep(1) }
-            press(end); sleep(1)
-            if name == "Cleo" { shot("06-busser") }
-            press("Save"); sleep(1)
+        // The reminder, set a few minutes from now.
+        row("Reminder").tap(); sleep(1); shot("03-reminder-off")
+        app.switches["Remind me to log my tips"].firstMatch.switches.firstMatch.tap(); sleep(2)
+        let allow = phone.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 10) { shot("04-permission"); allow.tap() }
+        sleep(1); shot("05-reminder-on")
+        app.datePickers.firstMatch.buttons.firstMatch.tap(); sleep(1); shot("06-time")
+        let soon = Date().addingTimeInterval(240)
+        let parts = DateFormatter(); parts.locale = Locale(identifier: "en_US")
+        for (index, format) in ["h", "mm", "a"].enumerated() {
+            parts.dateFormat = format
+            let wheel = app.pickerWheels.element(boundBy: index)
+            XCTAssertTrue(wheel.exists, format)
+            if wheel.exists { wheel.adjust(toPickerWheelValue: parts.string(from: soon)) }
         }
-        top(); shot("07-main")
-        app.swipeUp(); sleep(1); shot("08-main-list")
-        press("Calculate Tip Split"); sleep(2); shot("09-breakdown")
-        app.swipeUp(); sleep(1); shot("10-breakdown-end")
-        press("Save Split"); sleep(1); back()
-        press("Settings", up: true); sleep(1); row("Saved splits").tap(); sleep(2); shot("11-saved")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)).tap(); sleep(1)
+        shot("07-reminder-set")
+        let notice = phone.otherElements.matching(NSPredicate(format: "label CONTAINS[c] %@", "Log your tips")).firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 280), "reminder shows up")
+        shot("08-notice")
+        if notice.exists { notice.tap() }
+        sleep(2); shot("09-after-tap")
+        if app.navigationBars.buttons.firstMatch.exists, !app.textFields["Took home"].exists { back() }
 
-        // The percentages are remembered.
+        // Type an amount.
+        type("Took home", "55.25"); done(); shot("10-typed")
+        app.buttons["Add to My Tips"].firstMatch.tap(); sleep(1); shot("11-added")
+        back()
+
+        // Save a share from a split.
+        type("Total pooled tips", "862.50"); done()
+        person("Edit Employee 1", "Maya", "9")
+        person("Edit Employee 2", "Jordan", "6", "30")
+        press("Calculate Tip Split"); sleep(2)
+        press("Add to My Tips"); sleep(1); shot("12-who")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Maya ·")).firstMatch.tap(); sleep(1)
+        shot("13-already")
+        app.alerts.buttons["Add Another"].firstMatch.tap(); sleep(1); shot("14-added-share")
+        back(); top(); press("My Tips", up: true); sleep(1); shot("15-month")
+
+        // Saved after a restart, in dark mode with large text.
         launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL", "-appearance", "Dark"])
-        for _ in 0..<8 where !row("Tip Out").isHittable { app.swipeUp(velocity: .slow) }
-        row("Tip Out").tap(); sleep(1); shot("12-large-tip-out")
-        app.swipeUp(); sleep(1); shot("13-large-tip-out-2")
+        shot("16-large-main")
+        press("My Tips"); sleep(1); shot("17-large")
+        app.swipeUp(); sleep(1); shot("18-large-list")
+        app.swipeDown(); row("Reminder").tap(); sleep(1); shot("19-large-reminder")
     }
 }

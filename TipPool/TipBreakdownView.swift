@@ -4,6 +4,7 @@ import SwiftUI
 struct TipBreakdownView: View {
     let result: TipDistribution
     let isSaved: Bool
+    let myTips: MyTipsStore
     let onSave: () -> Void
     let onStartNew: () -> Void
 
@@ -121,6 +122,8 @@ struct TipBreakdownView: View {
             .buttonStyle(.outlinedAction)
             .disabled(isSaved)
             .opacity(isSaved ? 0.6 : 1)
+
+            AddToMyTipsButton(result: result, store: myTips)
 
             Button {
                 isAskingToClear = true

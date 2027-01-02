@@ -1,4 +1,0 @@
-Test Case '-[TipPoolUITests.ProShots testTipOut]' passed (532.330 seconds).
-	 Executed 1 test, with 0 failures (0 unexpected) in 532.330 (532.346) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 532.330 (532.349) seconds
-	 Executed 1 test, with 0 failures (0 unexpected) in 532.330 (532.355) seconds

@@ -13,6 +13,7 @@ TipSera splits a pool of tips among restaurant and bar staff by the time each pe
 - Every penny is paid out: the payouts always add up to the amount entered
 - Checks for invalid amounts and times
 - Share the results as text, or save them on the phone
+- My Tips: a private list of what you took home each day, with monthly totals and an optional reminder
 - Settings for light or dark mode, currency sign and haptic feedback
 - Works offline and collects no data
 
@@ -37,6 +38,8 @@ Example: $100.00 split among three people with equal hours is $33.34, $33.33 and
 | `ShiftTime.swift`, `TimeViews.swift` | Start and end times |
 | `TeamStore.swift`, `TeamPicker.swift` | Saved names |
 | `TipOut.swift`, `TipOutEditor.swift` | The tip out before the split |
+| `MyTips.swift`, `MyTipsView.swift` | The list of what you took home |
+| `Reminder.swift`, `ReminderStore.swift`, `ReminderView.swift` | The reminder to log tips |
 | `SavedSplitStore.swift`, `HistoryView.swift` | Saved splits |
 | `SettingsView.swift`, `SettingsRow.swift`, `InfoView.swift`, `Preferences.swift` | Settings |
 | `Theme.swift`, `SharedViews.swift` | Colors, buttons and small shared parts |
